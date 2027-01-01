@@ -62,7 +62,7 @@ main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=p
 #list{max-width:900px;margin:auto;background:var(--card);border-radius:20px;padding:18px}
 #recettes{max-width:900px;margin:auto;background:var(--card);border-radius:20px;padding:18px}#saved{display:grid;gap:14px}
 #add{display:flex;gap:8px}#add input{flex:1}
-#drive{border-top:2px solid var(--line);margin-top:20px;padding-top:16px}#drive h3{font-size:20px;margin-bottom:6px}#drive a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:12px;background:var(--tint);font-weight:600;color:var(--ink);text-decoration:none}#drive a[data-act]{background:var(--red);color:var(--onred)}
+#drive,#envoi{border-top:2px solid var(--line);margin-top:20px;padding-top:16px}#drive h3,#envoi h3{font-size:20px;margin-bottom:6px}#drive a,#envoi a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:12px;background:var(--tint);font-weight:600;color:var(--ink);text-decoration:none}#envoi #wa,#drive a[data-act]{background:var(--red);color:var(--onred)}
 #items h3{font-size:16px;margin:18px 0 2px;color:var(--red)}
 .it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .it label{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:400;cursor:pointer;overflow-wrap:anywhere}
@@ -72,8 +72,10 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red);ma
 </style>
 <section id="list" aria-label="Liste de courses"><div class="head"><h2>Liste de courses</h2><span id="count"></span></div>
 <form id="add"><input id="newitem" aria-label="Article à ajouter" placeholder="Ex. 6 œufs, lait, tomates" autocomplete="off" enterkeyhint="done"><button class="go">Ajouter</button></form>
-<div id="sugg" hidden></div><div id="items"></div><div class="row"><button data-act="clear" id="clear">Retirer les articles cochés</button><button data-act="adapter">Courses faites : mettre à jour les repas</button><button data-act="vider" id="vider">Vider toute la liste</button></div>
-<div id="drive"><h3>Commander au drive</h3><p>Choisissez un magasin : votre liste est copiée et son site s'ouvre. Il reste à la coller ou à chercher les articles.</p>
+<div id="sugg" hidden></div><div id="items"></div><div class="row"><button data-act="clear" id="clear">Retirer les articles cochés</button><button data-act="adapter">J'ai fait les courses : mettre à jour les repas</button><button data-act="vider" id="vider">Vider toute la liste</button></div>
+<div id="envoi"><h3>Envoyer la liste</h3><p>Choisissez votre propre nom dans WhatsApp pour l'avoir sur votre téléphone, ou quelqu'un de la famille.</p>
+<div class="row"><a id="wa" href="https://wa.me/" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button data-act="partager" id="partage">Envoyer autrement</button><button data-act="copier">Copier la liste</button></div></div>
+<div id="drive"><h3>Commander au drive</h3><p>Choisissez un magasin : votre liste est copiée et son site s'ouvre. Il faut ensuite chercher les articles un par un.</p>
 <div class="row"><a data-act="drive" href="https://www.leclercdrive.fr/" target="_blank" rel="noopener">E.Leclerc Drive</a><a data-act="drive" href="https://www.intermarche.com/" target="_blank" rel="noopener">Intermarché</a><a data-act="drive" href="https://www.auchan.fr/" target="_blank" rel="noopener">Auchan</a></div>
 <div class="row"><a href="https://www.quechoisir.org/carte-interactive-drives-n21243/" target="_blank" rel="noopener">Quel drive est le moins cher près de chez nous ?</a></div></div></section>
 <section id="recettes" aria-label="Mes recettes"><div class="head"><h2>Mes recettes</h2><span id="scount"></span></div>
@@ -184,8 +186,8 @@ function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[
   $('wk').textContent='Du '+dl(week,{day:'numeric',month:week.getMonth()===e.getMonth()?undefined:'long'})+' au '+dl(e,{day:'numeric',month:'long'});
   $('days').innerHTML=J.map((n,i)=>{const d=plus(week,i),k=iso(d);return`<div class="day${k===t?' now':''}"><h3>${n}<span>${dl(d,{day:'numeric',month:'short'})}</span></h3>${['midi','soir'].map(s=>{const m=meals[k+'_'+s],q=k+'_'+s,e=q===nk?' next':q<nk?' past':'';return`<button class="slot${m?'':' empty'}${e}" data-act="slot" data-v="${k}_${s}" aria-label="${n} ${s}${e===' next'?', prochain repas':e?', passé':''}${m?' : '+esc(m.title):', ajouter un repas'}"><small>${SL[s]}${e===' next'?' · prochain repas':''}</small><span class="t">${m?esc(m.title):'Ajouter'}</span></button>`}).join('')}</div>`}).join('');
   const L=Object.entries(items).sort((a,b)=>(a[1].at||0)-(b[1].at||0)),left=L.filter(x=>!x[1].done).length;
-  $('count').textContent=L.length?left+(left>1?' restants':' restant'):'';$('clear').hidden=left===L.length;$('vider').hidden=!L.length;
-  $('items').innerHTML=L.length?R.map(r=>{const g=L.filter(x=>(R.includes(x[1].rayon)?x[1].rayon:'Divers')===r).sort((a,b)=>!!a[1].done-!!b[1].done);return g.length?`<h3>${r}</h3>`+g.map(([id,x])=>`<div class="it${x.done?' done':''}"><label><input type="checkbox" data-id="${esc(id)}"${x.done?' checked':''}><span>${esc(x.name)}${x.qty?` <b>${esc(x.qty)}</b>`:''}</span></label><button class="bare" data-act="delitem" data-v="${esc(id)}" aria-label="Supprimer ${esc(x.name)}">✕</button></div>`).join(''):''}).join(''):`<p class="void">${ready?'La liste est vide. Ajoutez un article, ou plusieurs séparés par des virgules.':'Chargement…'}</p>`}
+  $('count').textContent=!L.length?'':left?left+(left>1?' articles à acheter':' article à acheter'):'Tout est pris';$('envoi').hidden=!left;if(left)$('wa').href='https://wa.me/?text='+encodeURIComponent(texteListe());$('clear').hidden=left===L.length;$('vider').hidden=!L.length;
+  $('items').innerHTML=L.length?R.map(r=>{const g=L.filter(x=>(R.includes(x[1].rayon)?x[1].rayon:'Divers')===r).sort((a,b)=>!!a[1].done-!!b[1].done);return g.length?`<h3>${r}</h3>`+g.map(([id,x])=>`<div class="it${x.done?' done':''}"><label><input type="checkbox" data-id="${esc(id)}"${x.done?' checked':''}><span>${esc(grand(x.name))}${x.qty?` <b>${esc(achat(x.name,x.qty))}</b>`:''}</span></label><button class="bare" data-act="delitem" data-v="${esc(id)}" aria-label="Supprimer ${esc(x.name)}">✕</button></div>`).join(''):''}).join(''):`<p class="void">${ready?'La liste est vide. Ajoutez un article, ou plusieurs séparés par des virgules.':'Chargement…'}</p>`}
 
 /* Nos aliments : une fiche par aliment touché ; on = vrai (on en a), faux (il n'y en a plus, à racheter), null (rien de noté) */
 const fid=s=>norm(s).replace(/^\d+\s*/,'').split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,''):w).join('-').slice(0,60);
@@ -203,6 +205,49 @@ function drawFoods(){const E=Object.entries(allFoods()),n=E.filter(x=>x[1].on).l
 
 /*RECETTES*/
 const somme=(a,b)=>{const x=/^([\d,]+)\s*(\D*)$/.exec(a),y=/^([\d,]+)\s*(\D*)$/.exec(b),u=s=>s.trim().replace(/s$/,'');if(!x||!y||u(x[2])!==u(y[2]))return a+' + '+b;const n=+x[1].replace(',','.')+ +y[1].replace(',','.');return(String(Math.round(n*10)/10).replace('.',',')+' '+(x[2].length>y[2].length?x[2]:y[2])).trim()};
+/* La liste garde les quantités des recettes (pour les additionner) et les montre comme on achète :
+   nom:unité de recette:contenu d'un paquet:au singulier:au pluriel */
+const PAQ={};`Sauce tomate:g:400:pot de 400 g:pots de 400 g
+Crème fraîche:cl:20:pot de 20 cl:pots de 20 cl
+Lait:cl:100:bouteille d'1 litre:bouteilles d'1 litre
+Beurre:g:250:plaquette de 250 g:plaquettes de 250 g
+Fromage râpé:g:200:sachet de 200 g:sachets de 200 g
+Parmesan:g:100:sachet de 100 g:sachets de 100 g
+Feta:g:200:paquet de 200 g:paquets de 200 g
+Fromage de chèvre::1:bûche:bûches
+Mozzarella::1:boule:boules
+Lardons:g:200:paquet de 200 g:paquets de 200 g
+Jambon:tranche:4:paquet de 4 tranches:paquets de 4 tranches
+Œufs::6:boîte de 6:boîtes de 6
+Pâtes:g:500:paquet de 500 g:paquets de 500 g
+Riz:g:500:paquet de 500 g:paquets de 500 g
+Semoule:g:500:paquet de 500 g:paquets de 500 g
+Lentilles:g:500:paquet de 500 g:paquets de 500 g
+Farine:g:1000:paquet d'1 kg:paquets d'1 kg
+Sucre:g:1000:paquet d'1 kg:paquets d'1 kg
+Lait de coco:cl:40:boîte de 40 cl:boîtes de 40 cl
+Frites surgelées:g:1000:sachet d'1 kg:sachets d'1 kg
+Champignons:g:250:barquette de 250 g:barquettes de 250 g
+Ail:gousse:10:tête:têtes
+Thon en boîte::1:boîte:boîtes
+Poisson pané surgelé::10:boîte de 10:boîtes de 10
+Bouillon cube::12:boîte:boîtes
+Pâte feuilletée::1:rouleau:rouleaux
+Pâte brisée::1:rouleau:rouleaux
+Tortillas::8:paquet de 8:paquets de 8
+Pain de mie:tranche:20:paquet:paquets
+Curry:c. à s.:10:pot:pots
+Herbes de Provence:c. à s.:10:pot:pots
+Moutarde:c. à s.:20:pot:pots`.split('\n').forEach(l=>{const[n,u,t,a,b]=l.split(':');PAQ[fid(n)]={u,t:+t,a,b}});
+const PIECE={carotte:100,oignon:110,tomate:130,courgette:200};/* grammes par légume, pour parler en kilos au-delà de 6 */
+const fr=n=>String(n).replace('.',','),poids=g=>{const c=Math.ceil(g/50-.3)*50;return c>=1000?fr(Math.ceil(g/100-.3)/10)+' kg':Math.max(50,c)+' g'};
+function achat(name,qty){const id=fid(name),une=q=>{const m=/^([\d.,]+)\s*(.*)$/.exec(q.trim());if(!m)return q;const n=+m[1].replace(',','.'),u=m[2].trim(),p=PAQ[id];
+    if(p&&p.u===u.replace(/s$/,'').replace(/^c\. à$/,'c. à s.')){const k=Math.max(1,Math.ceil(n/p.t-.1));return k+' '+(k>1?p.b:p.a)}
+    if(u==='g')return poids(n);if(!u)return PIECE[id]&&n>6?poids(n*PIECE[id])+' (environ '+Math.ceil(n)+')':String(Math.ceil(n));return fr(n)+' '+u};
+  return qty?[...new Set(String(qty).split(' + ').map(une))].join(' + '):''}
+const grand=t=>t?t[0].toUpperCase()+t.slice(1):'',parRayon=L=>R.map(r=>[r,L.filter(x=>(R.includes(x.rayon)?x.rayon:'Divers')===r)]).filter(x=>x[1].length);
+const ligne=x=>{const q=achat(x.name,x.qty);return grand(x.name)+(q?' : '+q:'')},restants=()=>Object.values(items).filter(x=>!x.done).sort((a,b)=>(a.at||0)-(b.at||0));
+const texteListe=()=>'*Liste de courses*\n'+parRayon(restants()).map(([r,l])=>'\n*'+r+'*\n'+l.map(x=>'- '+ligne(x)).join('\n')).join('\n');
 function addItem(name,qty,r){name=String(name).trim().slice(0,120);if(!name)return;qty=String(qty||'').trim();
   const f=Object.entries(items).find(([,x])=>!x.done&&norm(x.name)===norm(name));
   if(f){if(qty)put('items',f[0],{...f[1],qty:f[1].qty?somme(f[1].qty,qty):qty});return}
@@ -286,6 +331,8 @@ $('pdlg').addEventListener('close',()=>{P=null;couperMic();pmsg('');window.speec
 document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden){window.speechSynthesis?.cancel();couperMic()}else{eveil();ecouter()}});
 $('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(navigator.mediaDevices?.getUserMedia&&window.WebAssembly);
 try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
+const copie=t=>{if(!restants().length)return toast('La liste est vide');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Liste copiée'),()=>toast("La liste n'a pas pu être copiée"))};
+$('partage').hidden=!navigator.share;
 const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
   pmic:()=>reglerMic(!micOn),psuiv:()=>pas(1),pprec:()=>pas(-1),
   plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
@@ -301,8 +348,8 @@ const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:
   nobuy:b=>{const id=b.dataset.v;setFood(id,null);toast('Suggestion retirée',()=>setFood(id,false))},
   delfood:b=>{const id=b.dataset.v,x=foods[id];put('foods',id,null);toast(x.name+' retiré du choix',()=>put('foods',id,x))},
   vider:()=>{const d=Object.entries(items);d.forEach(x=>put('items',x[0],null));toast('Liste vidée',()=>d.forEach(x=>put('items',...x)))},
-  drive:()=>{const l=Object.values(items).filter(x=>!x.done).map(x=>x.name+(x.qty?' ('+x.qty+')':''));if(!l.length){toast('La liste est vide');return}
-    (navigator.clipboard?navigator.clipboard.writeText(l.join('\n')):Promise.reject()).then(()=>toast(l.length>1?l.length+' articles copiés':'Article copié'),()=>toast("La liste n'a pas pu être copiée"))},
+  drive:()=>copie(restants().map(ligne).join('\n')),copier:()=>copie(texteListe().replace(/\*/g,'')),
+  partager:()=>navigator.share({title:'Liste de courses',text:texteListe().replace(/\*/g,'')}).catch(()=>{}),
   unchip:b=>{ings.splice(b.dataset.v,1);chips()},
   fromlist:()=>{const n=Object.values(items).map(x=>x.name);if(!n.length)aimsg('Votre liste de courses est vide.');n.forEach(x=>{if(!ings.some(y=>norm(y)===norm(x)))ings.push(x)});chips()},
   ask,undo:()=>{undo?.();undo=null;try{$('toast').hidePopover()}catch{}},
