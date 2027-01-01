@@ -1,12 +1,15 @@
 # Assemble src/ en une seule page index.html, à la racine du dépôt (GitHub Pages)
-import json
+import hashlib, json
 from PIL import Image, ImageDraw
 lire = lambda f: open('src/' + f, encoding='utf8').read()
 page = lire('index.html')
 for marque, f in (('/*DONNEES*/', 'donnees.js'), ('/*RECETTES*/', 'recettes.js')):
     assert page.count(marque) == 1, marque
     page = page.replace(marque, lire(f))
-open('index.html', 'w', encoding='utf8').write(page)
+version = hashlib.sha256(page.encode()).hexdigest()[:10]
+assert page.count('@VERSION@') == 1
+open('index.html', 'w', encoding='utf8').write(page.replace('@VERSION@', version))
+open('version.txt', 'w').write(version)
 json.dump({'name': 'Courses et repas', 'short_name': 'Courses et repas', 'lang': 'fr', 'start_url': './', 'scope': './', 'display': 'standalone',
            'background_color': '#ffd84d', 'theme_color': '#4a1740',
            'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p} for s in (192, 512) for p in ('any', 'maskable')]},
@@ -16,7 +19,7 @@ const C='courses-et-repas';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon-192.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;const k=e.request.mode==='navigate'?'./':e.request;
-e.respondWith(fetch(e.request).then(r=>{if(r.ok){const x=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(k,x)))}return r}).catch(()=>caches.open(C).then(c=>c.match(k)).then(r=>r||Response.error())))});
+e.respondWith(fetch(e.request.mode==='navigate'?new Request(e.request.url,{cache:'no-cache'}):e.request).then(r=>{if(r.ok){const x=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(k,x)))}return r}).catch(()=>caches.open(C).then(c=>c.match(k)).then(r=>r||Response.error())))});
 ''')
 # Icône : une assiette et ses couverts
 im = Image.new('RGB', (1024, 1024), '#4a1740'); d = ImageDraw.Draw(im)
