@@ -192,7 +192,7 @@ window.__db=db;window.__ouvert=!!cle;
 if(cle){synchro();setInterval(()=>{if(!document.hidden)synchro()},5000);addEventListener('online',synchro);document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchro()})}
 else ferme("Cette appli est privée. Ouvrez-la avec le lien que vous avez reçu.");
 // Mise à jour toute seule : si une nouvelle version est en ligne, la page se recharge dès que personne n'est en train de s'en servir
-const VERSION='1d82884fc1';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
+const VERSION='bbcde11198';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
 const libre=()=>!document.querySelector('dialog[open]')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&Date.now()-touche>8000&&!Object.keys(E.p).length;
 const maj=()=>{if(!neuve||!libre())return;try{if(sessionStorage.getItem('courses-maj')===neuve)return;sessionStorage.setItem('courses-maj',neuve)}catch{return}location.reload()};
 const voir=async()=>{if(document.hidden)return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'}),t=r.ok?(await r.text()).trim():'';neuve=/^[0-9a-f]{10}$/.test(t)&&t!==VERSION?t:null}catch{}maj()};
@@ -293,8 +293,8 @@ Saumon au four et brocoli|1|0|25|Saumon:2 pavés;Brocoli:1;Citrons:0.5|Chauffer 
 Poisson à la tomate|1|1|30|Poisson blanc:2 filets;Tomates pelées:1 boîte;Oignons:1;Ail:1 gousse;Riz:150 g|Faire revenir l'oignon et l'ail./Ajouter les tomates et mijoter 10 minutes./Poser le poisson dans la sauce et cuire 10 minutes, jusqu'à ce qu'il s'émiette./Servir avec du riz.
 Poisson pané et épinards|1|1|20|Poisson pané surgelé:4;Épinards:400 g;Crème fraîche:10 cl|Cuire le poisson pané selon le paquet./Faire tomber les épinards à la poêle./Ajouter la crème, saler, et servir.
 Crevettes à l'ail et riz|1|0|20|Crevettes:250 g;Ail:2 gousses;Riz:150 g;Citrons:0.5|Cuire le riz./Cuire les crevettes à la poêle avec l'ail, jusqu'à ce qu'elles soient bien roses et opaques./Ajouter le citron et servir.
-Riz cantonais maison|1|0|25|Riz:180 g;Œufs:2;Jambon:2 tranches;Carottes:1;Oignons:1|Cuire le riz et l'égoutter./Cuire les œufs battus en omelette et la couper./Faire revenir oignon, carotte râpée et jambon./Ajouter le riz et l'omelette, bien réchauffer.
-Riz tomate aux saucisses|1|1|35|Saucisses:3;Riz:180 g;Sauce tomate:250 g;Poivrons:1;Oignons:1|Faire dorer les saucisses en rondelles avec l'oignon et le poivron./Ajouter le riz cru, la sauce tomate et deux verres d'eau./Couvrir et cuire 20 minutes, jusqu'à ce que tout soit cuit.
+Riz cantonais maison|1|0|25|Riz:150 g;Œufs:2;Jambon:2 tranches;Carottes:1;Oignons:1|Cuire le riz et l'égoutter./Cuire les œufs battus en omelette et la couper./Faire revenir oignon, carotte râpée et jambon./Ajouter le riz et l'omelette, bien réchauffer.
+Riz tomate aux saucisses|1|1|35|Saucisses:3;Riz:150 g;Sauce tomate:250 g;Poivrons:1;Oignons:1|Faire dorer les saucisses en rondelles avec l'oignon et le poivron./Ajouter le riz cru, la sauce tomate et deux verres d'eau./Couvrir et cuire 20 minutes, jusqu'à ce que tout soit cuit.
 Ratatouille|2|1|55|Aubergines:1;Courgettes:2;Poivrons:1;Tomates:4;Oignons:1;Ail:2 gousses;Herbes de Provence:1 c. à s.|Couper tous les légumes en dés./Faire revenir l'oignon et le poivron, puis l'aubergine et la courgette./Ajouter tomates, ail et herbes./Couvrir et mijoter 35 minutes.
 Gratin de courgettes|1|0|45|Courgettes:4;Crème fraîche:15 cl;Œufs:2;Fromage râpé:80 g|Chauffer le four à 190 °C. Cuire les courgettes en rondelles 10 minutes à la poêle./Battre les œufs avec la crème, saler, poivrer./Mettre le tout dans un plat avec le fromage dessus./Cuire 25 minutes.
 Gratin dauphinois|2|0|70|Pommes de terre:600 g;Crème fraîche:20 cl;Lait:20 cl;Ail:1 gousse|Chauffer le four à 170 °C et frotter le plat à l'ail./Couper les pommes de terre en rondelles fines et les ranger, saler, poivrer./Verser la crème et le lait./Cuire une heure.
@@ -416,8 +416,16 @@ function addItem(name,qty,r){name=String(name).trim().slice(0,120);if(!name)retu
   if(f){if(qty)put('items',f[0],{...f[1],qty:f[1].qty?somme(f[1].qty,qty):qty});return}
   put('items','i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{name,qty,rayon:R.includes(r)?r:rayon(name),done:false,at:Date.now()+Math.random()})}
 function dayOpts(sel,start=week){return Array.from({length:14},(_,i)=>{const d=plus(start,i),k=iso(d);return`<option value="${k}"${k===sel?' selected':''}>${J[i%7]} ${dl(d,{day:'numeric',month:'long'})}</option>`}).join('')}
-const ingLine=x=>`<li>${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</li>`;
-const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.map(ingLine).join('')}</ul>`:'')+(m.etapes?.length?`<h3 style="margin-top:12px">Préparation</h3><ol>${m.etapes.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'');
+/* Riz : mesuré au bouchon, 1 pour 2 personnes. Gardé en grammes (150 g par bouchon) pour la liste de courses */
+const BOUCHON=150;
+function bouchons(m){const x=m.ingredients?.find(y=>fid(y.nom)==='riz');if(!x)return'';const n=m.ppl?m.ppl/2:Math.max(.5,Math.round(parseFloat(x.quantite)/BOUCHON*2)/2);if(!n)return'';const k=Math.floor(n);return!k?'un demi-bouchon':k+(k>1?' bouchons':' bouchon')+(n>k?' et demi':'')}
+const dose=(x,m)=>fid(x.nom)==='riz'&&bouchons(m)||x.quantite||'';
+function etapes(m){const b=bouchons(m),E=[...(m.etapes||[])];if(!b||!E.length)return E;
+  const i=E.findIndex(t=>/cuire le riz|riz cru/i.test(t));
+  if(i>=0)E[i]=E[i].replace(/(le riz( cru)?)/i,'$1 ('+b+')').replace("et deux verres d'eau","et de l'eau, deux fois le volume du riz");
+  else{const k=E.findIndex(t=>/mijot|cuire 10 minutes/i.test(t));E.splice(k<0?0:k,0,'Mettre le riz à cuire ('+b+').')}return E}
+const ingLine=(x,m)=>`<li>${esc(x.nom)}${dose(x,m)?', '+esc(dose(x,m)):''}</li>`;
+const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.map(x=>ingLine(x,m)).join('')}</ul>`:'')+(m.etapes?.length?`<h3 style="margin-top:12px">Préparation</h3><ol>${etapes(m).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'');
 
 let vu1;
 function openSlot(id,suite){if(vu1!==id){vu1=id;$('cvia').innerHTML=$('via').innerHTML;$('cvia').value=$('csau').value=''}cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=m?m.title+', '+dayname(d).toLowerCase()+' '+s:dayname(d)+' '+s;$('mname').value=m?.title||'';
@@ -463,13 +471,13 @@ function lot(f){const am={...meals},ai={...items},ar={...recipes};f();const mr=[
 /* Pas à pas : les ingrédients, puis une étape par écran */
 let P=null,veille=null;const posP={};
 const DANGER=/cui(re|t|sson)|\bfour\b|enfourn|poêle|cocotte|casserole|dor(er|é)|grill|gratin|bouill|mijot|chauff|fondre|fondu|revenir|réserver|caram|coup(er|é)|éminc|hach(er|é)|épluch|mixer|rondelle|tronçon|évider|creuser/i;
-const paroles=()=>P.i===0?'On prépare les ingrédients. '+P.r.ingredients.map(x=>x.nom+(x.quantite?', '+x.quantite:'')).join('. '):P.i>P.r.etapes.length?"C'est prêt. Bon appétit !":'Étape '+P.i+'. '+P.r.etapes[P.i-1];
+const paroles=()=>P.i===0?'On prépare les ingrédients. '+P.r.ingredients.map(x=>x.nom+(dose(x,P.r)?', '+dose(x,P.r):'')).join('. '):P.i>P.r.etapes.length?"C'est prêt. Bon appétit !":'Étape '+P.i+'. '+P.r.etapes[P.i-1];
 function parler(){if(!window.speechSynthesis)return;speechSynthesis.cancel();if(!P||$('plire').getAttribute('aria-pressed')!=='true')return;
   const u=new SpeechSynthesisUtterance(paroles().replace(/c\. à s\./g,'cuillères à soupe').replace(/(\d) g\b/g,'$1 grammes').replace(/(\d) cl\b/g,'$1 centilitres')),v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));u.lang='fr-FR';if(v)u.voice=v;u.rate=.92;
   speechSynthesis.speak(u)}
 function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fin?0:i;$('pt').textContent=P.r.titre;$('pbar').firstElementChild.style.width=Math.round(i/(n+1)*100)+'%';
   $('pnum').textContent=fin?'':i?`Étape ${i} sur ${n}`:'Pour commencer';$('ptxt').textContent=fin?"C'est prêt, bon appétit !":i?P.r.etapes[i-1]:'Sors tous les ingrédients.'+(P.r.ppl?' C\'est pour '+P.r.ppl+(P.r.ppl>1?' personnes.':' personne.'):'');
-  $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</label></li>`).join('');
+  $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${dose(x,P.r)?', '+esc(dose(x,P.r)):''}</label></li>`).join('');
   $('padu').hidden=!i||fin||!DANGER.test(P.r.etapes[i-1]);$('pprec').disabled=!i;$('psuiv').textContent=fin?'Terminer':i===n?"J'ai fini":i?'Suivant':'Commencer';$('pzone').scrollTop=0;parler()}
 function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){$('pdlg').close();return}P.i=Math.max(0,P.i+d);dessinePas()}
 /* Écoute continue faite sur l'appareil (dossier voix/) : pas celle d'Android, qui bipe à chaque relance */
@@ -496,7 +504,7 @@ $('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(navigator.mediaDevi
 try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
 const copie=t=>{if(!restants().length)return toast('La liste est vide');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Liste copiée'),()=>toast("La liste n'a pas pu être copiée"))};
 $('partage').hidden=!navigator.share;
-const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
+const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:etapes(m)},i:0};const k=posP[m.titre]||0;P.i=k<=P.r.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
   pmic:()=>reglerMic(!micOn),psuiv:()=>pas(1),pprec:()=>pas(-1),
   plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
   ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),

@@ -253,8 +253,16 @@ function addItem(name,qty,r){name=String(name).trim().slice(0,120);if(!name)retu
   if(f){if(qty)put('items',f[0],{...f[1],qty:f[1].qty?somme(f[1].qty,qty):qty});return}
   put('items','i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{name,qty,rayon:R.includes(r)?r:rayon(name),done:false,at:Date.now()+Math.random()})}
 function dayOpts(sel,start=week){return Array.from({length:14},(_,i)=>{const d=plus(start,i),k=iso(d);return`<option value="${k}"${k===sel?' selected':''}>${J[i%7]} ${dl(d,{day:'numeric',month:'long'})}</option>`}).join('')}
-const ingLine=x=>`<li>${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</li>`;
-const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.map(ingLine).join('')}</ul>`:'')+(m.etapes?.length?`<h3 style="margin-top:12px">Préparation</h3><ol>${m.etapes.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'');
+/* Riz : mesuré au bouchon, 1 pour 2 personnes. Gardé en grammes (150 g par bouchon) pour la liste de courses */
+const BOUCHON=150;
+function bouchons(m){const x=m.ingredients?.find(y=>fid(y.nom)==='riz');if(!x)return'';const n=m.ppl?m.ppl/2:Math.max(.5,Math.round(parseFloat(x.quantite)/BOUCHON*2)/2);if(!n)return'';const k=Math.floor(n);return!k?'un demi-bouchon':k+(k>1?' bouchons':' bouchon')+(n>k?' et demi':'')}
+const dose=(x,m)=>fid(x.nom)==='riz'&&bouchons(m)||x.quantite||'';
+function etapes(m){const b=bouchons(m),E=[...(m.etapes||[])];if(!b||!E.length)return E;
+  const i=E.findIndex(t=>/cuire le riz|riz cru/i.test(t));
+  if(i>=0)E[i]=E[i].replace(/(le riz( cru)?)/i,'$1 ('+b+')').replace("et deux verres d'eau","et de l'eau, deux fois le volume du riz");
+  else{const k=E.findIndex(t=>/mijot|cuire 10 minutes/i.test(t));E.splice(k<0?0:k,0,'Mettre le riz à cuire ('+b+').')}return E}
+const ingLine=(x,m)=>`<li>${esc(x.nom)}${dose(x,m)?', '+esc(dose(x,m)):''}</li>`;
+const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.map(x=>ingLine(x,m)).join('')}</ul>`:'')+(m.etapes?.length?`<h3 style="margin-top:12px">Préparation</h3><ol>${etapes(m).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'');
 
 let vu1;
 function openSlot(id,suite){if(vu1!==id){vu1=id;$('cvia').innerHTML=$('via').innerHTML;$('cvia').value=$('csau').value=''}cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=m?m.title+', '+dayname(d).toLowerCase()+' '+s:dayname(d)+' '+s;$('mname').value=m?.title||'';
@@ -300,13 +308,13 @@ function lot(f){const am={...meals},ai={...items},ar={...recipes};f();const mr=[
 /* Pas à pas : les ingrédients, puis une étape par écran */
 let P=null,veille=null;const posP={};
 const DANGER=/cui(re|t|sson)|\bfour\b|enfourn|poêle|cocotte|casserole|dor(er|é)|grill|gratin|bouill|mijot|chauff|fondre|fondu|revenir|réserver|caram|coup(er|é)|éminc|hach(er|é)|épluch|mixer|rondelle|tronçon|évider|creuser/i;
-const paroles=()=>P.i===0?'On prépare les ingrédients. '+P.r.ingredients.map(x=>x.nom+(x.quantite?', '+x.quantite:'')).join('. '):P.i>P.r.etapes.length?"C'est prêt. Bon appétit !":'Étape '+P.i+'. '+P.r.etapes[P.i-1];
+const paroles=()=>P.i===0?'On prépare les ingrédients. '+P.r.ingredients.map(x=>x.nom+(dose(x,P.r)?', '+dose(x,P.r):'')).join('. '):P.i>P.r.etapes.length?"C'est prêt. Bon appétit !":'Étape '+P.i+'. '+P.r.etapes[P.i-1];
 function parler(){if(!window.speechSynthesis)return;speechSynthesis.cancel();if(!P||$('plire').getAttribute('aria-pressed')!=='true')return;
   const u=new SpeechSynthesisUtterance(paroles().replace(/c\. à s\./g,'cuillères à soupe').replace(/(\d) g\b/g,'$1 grammes').replace(/(\d) cl\b/g,'$1 centilitres')),v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));u.lang='fr-FR';if(v)u.voice=v;u.rate=.92;
   speechSynthesis.speak(u)}
 function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fin?0:i;$('pt').textContent=P.r.titre;$('pbar').firstElementChild.style.width=Math.round(i/(n+1)*100)+'%';
   $('pnum').textContent=fin?'':i?`Étape ${i} sur ${n}`:'Pour commencer';$('ptxt').textContent=fin?"C'est prêt, bon appétit !":i?P.r.etapes[i-1]:'Sors tous les ingrédients.'+(P.r.ppl?' C\'est pour '+P.r.ppl+(P.r.ppl>1?' personnes.':' personne.'):'');
-  $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</label></li>`).join('');
+  $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${dose(x,P.r)?', '+esc(dose(x,P.r)):''}</label></li>`).join('');
   $('padu').hidden=!i||fin||!DANGER.test(P.r.etapes[i-1]);$('pprec').disabled=!i;$('psuiv').textContent=fin?'Terminer':i===n?"J'ai fini":i?'Suivant':'Commencer';$('pzone').scrollTop=0;parler()}
 function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){$('pdlg').close();return}P.i=Math.max(0,P.i+d);dessinePas()}
 /* Écoute continue faite sur l'appareil (dossier voix/) : pas celle d'Android, qui bipe à chaque relance */
@@ -333,7 +341,7 @@ $('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(navigator.mediaDevi
 try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
 const copie=t=>{if(!restants().length)return toast('La liste est vide');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Liste copiée'),()=>toast("La liste n'a pas pu être copiée"))};
 $('partage').hidden=!navigator.share;
-const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
+const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:etapes(m)},i:0};const k=posP[m.titre]||0;P.i=k<=P.r.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
   pmic:()=>reglerMic(!micOn),psuiv:()=>pas(1),pprec:()=>pas(-1),
   plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
   ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),
