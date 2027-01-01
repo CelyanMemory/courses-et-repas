@@ -3,7 +3,7 @@ import hashlib, json
 from PIL import Image, ImageDraw
 lire = lambda f: open('src/' + f, encoding='utf8').read()
 page = lire('index.html')
-for marque, f in (('/*DONNEES*/', 'donnees.js'), ('/*RECETTES*/', 'recettes.js')):
+for marque, f in (('/*DONNEES*/', 'donnees.js'), ('/*RECETTES*/', 'recettes.js'), ('/*PHOTOS*/', 'photos.js')):
     assert page.count(marque) == 1, marque
     page = page.replace(marque, lire(f))
 version = hashlib.sha256(page.encode()).hexdigest()[:10]
@@ -11,6 +11,7 @@ assert page.count('@VERSION@') == 1
 open('index.html', 'w', encoding='utf8').write(page.replace('@VERSION@', version))
 open('version.txt', 'w').write(version)
 json.dump({'name': 'Courses et repas', 'short_name': 'Courses et repas', 'lang': 'fr', 'start_url': './', 'scope': './', 'display': 'standalone',
+           'share_target': {'action': './', 'method': 'GET', 'params': {'title': 'titre', 'text': 'texte', 'url': 'lien'}},
            'background_color': '#ffd84d', 'theme_color': '#4a1740',
            'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p} for s in (192, 512) for p in ('any', 'maskable')]},
           open('manifest.webmanifest', 'w', encoding='utf8'), ensure_ascii=False)

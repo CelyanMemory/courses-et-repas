@@ -31,6 +31,7 @@ let num=Date.now();
 const pose=(k,d)=>{if(d)E.f[k]=d;else delete E.f[k];E.p[k]={d:d||null,n:++num};garde();dit();synchro()};
 const db={collection:c=>({onSnapshot(f){const g=()=>f({docs:Object.keys(E.f).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>E.f[k]})),metadata:{fromCache:!vu}});ecoutes.push(g);g()}}),
   doc:k=>({set:async d=>pose(k,d),delete:async()=>pose(k,null),onSnapshot(f){const g=()=>f({exists:!!E.f[k],data:()=>E.f[k]});ecoutes.push(g);g()}})};
+window.__importer=async url=>{const r=await fetch('https://xvqpurttnjtzzhpohopx.supabase.co/functions/v1/importer',{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify({cle,url}),signal:AbortSignal.timeout(25000)}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.erreur||'site');return d};
 window.__db=db;window.__ouvert=!!cle;
 if(cle){synchro();setInterval(()=>{if(!document.hidden)synchro()},5000);addEventListener('online',synchro);document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchro()})}
 else ferme("Cette appli est privée. Ouvrez-la avec le lien que vous avez reçu.");
