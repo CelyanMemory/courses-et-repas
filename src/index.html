@@ -38,20 +38,23 @@ header h1{font-size:clamp(25px,3.4vw,36px);flex:1 1 auto}
 <style>
 main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=plan] #plan,body[data-tab=list] #list,body[data-tab=recettes] #recettes{display:block}
 #openai{width:100%;min-height:84px;border-radius:20px;font:700 clamp(24px,3.4vw,36px)/1.1 Gabarito,Figtree,sans-serif;margin-bottom:14px}
-#opensem{width:100%;min-height:54px;margin-bottom:14px;font-size:18px;background:var(--card)}
+#duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:14px}#duo button{min-height:54px;font-size:18px;background:var(--card)}
 #sgos{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;display:grid;gap:10px}#sgos button{min-height:56px;font-size:18px}#sgos small{display:block;font-weight:400;font-size:14px}#smsg{font-weight:600;background:var(--tint);border-radius:12px;padding:10px 14px}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;min-height:46px}.head h2{font-size:25px;flex:1 1 240px}
 #days{display:grid;gap:8px}
-.day{display:grid;grid-template-columns:clamp(62px,13vw,112px) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
-.day h3{font-size:clamp(16px,2.6vw,22px);align-self:center}.day h3 span{display:block;font:400 15px Figtree,sans-serif}
-.day.now h3{background:var(--top);color:#ffd84d;border-radius:12px;padding:9px 6px;text-align:center}
+.day{display:grid;grid-template-columns:clamp(74px,13vw,112px) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.day h3{font-size:clamp(15px,2.6vw,22px);align-self:center}.day h3 span{display:block;font:400 15px Figtree,sans-serif}
+.day.now h3{color:#ffe36b;padding:9px 0;text-align:center}
 .slot{background:var(--card);border-radius:14px;min-height:clamp(74px,calc((100dvh - 330px)/7 - 8px),150px);padding:10px 14px;font-size:clamp(16px,2.3vw,20px);text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.day.now{--jour:light-dark(#4a1740,#7a3468);background:var(--jour);border-radius:12px;box-shadow:0 0 0 4px var(--jour)}.day.now .slot.empty:not(.next),.day.now .slot.empty:not(.next) small{color:#fff3d1;border-color:#fff3d180}
+.slot.past{background:light-dark(#c9ae52,#1b0b17);color:light-dark(#4f3b16,#a98fa1);font-weight:400}.slot.past:not(.empty) .t{text-decoration:line-through;text-decoration-thickness:2px}.slot.past.empty{background:none;opacity:.6}
+.slot.next,.slot.next.empty{background:#fff04a;color:#31102b;border:4px solid #ff4326;font-weight:700;box-shadow:0 0 18px #ffe94a}.slot.slot.next small{color:#8f1f0e;font-weight:700}
 .slot small{font-size:15px;font-weight:400;color:var(--soft)}
 .slot.empty{background:none;border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);font-weight:400}.slot.empty small{color:var(--ink)}
 @media(min-width:960px){#days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.day{grid-template-columns:minmax(0,1fr);grid-template-rows:64px 1fr 1fr}.day h3{text-align:center;font-size:21px}.slot{min-height:max(150px,calc((100dvh - 372px)/2));font-size:18px;justify-content:flex-start;padding:14px 12px}.slot small{margin-bottom:6px}}
 </style>
 <main>
-<section id="plan" aria-label="Planning"><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><div class="head"><h2 id="wk">Semaine</h2>
+<section id="plan" aria-label="Planning"><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div id="duo"><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><button id="adapt" data-act="adapter">Mettre à jour les repas selon nos aliments</button></div><div class="head"><h2 id="wk">Semaine</h2>
 <button class="bare" data-act="week" data-v="0">Cette semaine</button><button data-act="week" data-v="-1" aria-label="Semaine précédente">←</button><button data-act="week" data-v="1" aria-label="Semaine suivante">→</button></div>
 <div id="days"></div></section>
 <style>
@@ -68,7 +71,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red);ma
 </style>
 <section id="list" aria-label="Liste de courses"><div class="head"><h2>Liste de courses</h2><span id="count"></span></div>
 <form id="add"><input id="newitem" aria-label="Article à ajouter" placeholder="Ex. 6 œufs, lait, tomates" autocomplete="off" enterkeyhint="done"><button class="go">Ajouter</button></form>
-<div id="sugg" hidden></div><div id="items"></div><div class="row"><button data-act="clear" id="clear">Retirer les articles cochés</button><button data-act="vider" id="vider">Vider toute la liste</button></div>
+<div id="sugg" hidden></div><div id="items"></div><div class="row"><button data-act="clear" id="clear">Retirer les articles cochés</button><button data-act="adapter">Courses faites : mettre à jour les repas</button><button data-act="vider" id="vider">Vider toute la liste</button></div>
 <div id="drive"><h3>Commander au drive</h3><p>Choisissez un magasin : votre liste est copiée et son site s'ouvre. Il reste à la coller ou à chercher les articles.</p>
 <div class="row"><a data-act="drive" href="https://www.leclercdrive.fr/" target="_blank" rel="noopener">E.Leclerc Drive</a><a data-act="drive" href="https://www.intermarche.com/" target="_blank" rel="noopener">Intermarché</a><a data-act="drive" href="https://www.auchan.fr/" target="_blank" rel="noopener">Auchan</a></div>
 <div class="row"><a href="https://www.quechoisir.org/carte-interactive-drives-n21243/" target="_blank" rel="noopener">Quel drive est le moins cher près de chez nous ?</a></div></div></section>
@@ -112,6 +115,7 @@ dialog::backdrop{background:#170913b0}
 <form class="addf"><label for="ing3">Ajouter un autre aliment</label><div class="put"><input id="ing3" placeholder="Ex. pois cassés, boudin" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></div></form><div class="pan"></div></details>
 <div class="two"><label>Combien de jours ?<select id="sn"></select></label>
 <label>À partir de<select id="sq"></select></label>
+<label>Viande ou poisson<select id="sv"></select></label>
 <label>Quels repas ?<select id="sm"><option value="midi soir">Midi et soir</option><option value="soir">Le soir seulement</option><option value="midi">Le midi seulement</option></select></label></div>
 <p id="scrit"></p>
 <label class="chk"><input type="checkbox" id="srempl">Remplacer aussi les repas déjà prévus</label>
@@ -120,7 +124,7 @@ dialog::backdrop{background:#170913b0}
 <form id="mform" class="db" style="padding:0"><label>Repas<input id="mname" placeholder="Ex. Gratin de courgettes" autocomplete="off"></label>
 <div class="two" id="mmove"><label>Jour<select id="mday"></select></label><label>Moment<select id="mslot"><option value="midi">Midi</option><option value="soir">Soir</option></select></label></div>
 <div class="put"><button class="go">Enregistrer</button><button type="button" id="mai" data-act="aislot">Trouver une idée de recette</button><button type="button" id="mdel" data-act="delmeal">Supprimer</button></div></form>
-<div id="mbody"></div>
+<div id="mchg"><b>Changer ce repas</b><div class="put"><button data-act="changer" data-v="sans">Sans viande</button><button data-act="changer" data-v="viande">Avec viande</button><button data-act="changer" data-v="">Une autre recette</button></div></div><div id="mbody"></div>
 <details class="pd" id="mpd"><summary>Nos aliments : <span class="pn"></span></summary><p>Cochez ce que vous avez à la maison. Ça reste coché pour les prochains repas ; décochez quand il n'y en a plus.</p>
 <form class="addf"><label for="ing2">Ajouter un autre aliment</label><div class="put"><input id="ing2" placeholder="Ex. pois cassés, boudin" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></div></form><div class="pan"></div></details></div></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button data-act="undo">Annuler</button></div>
@@ -151,10 +155,10 @@ function note(t){$('note').textContent=t||'';$('note').hidden=!t}
 function toast(t,u,l){undo=u||null;const e=$('toast');e.firstElementChild.textContent=t;e.lastElementChild.textContent=l||'Annuler';e.lastElementChild.hidden=!u;try{e.hidePopover()}catch{}(document.querySelector('dialog[open]')||document.body).append(e);e.showPopover?.();clearTimeout(tt);tt=setTimeout(()=>{try{e.hidePopover()}catch{}},6000)}
 
 /* planning et liste */
-function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[nd,ns]=nextMeal();
+function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[nd,ns]=nextMeal(),nk=nextKey();
   $('openai').textContent='Que faire à manger '+(nd?'demain midi':ns==='midi'?'à midi':'ce soir')+' ?';
   $('wk').textContent='Du '+dl(week,{day:'numeric',month:week.getMonth()===e.getMonth()?undefined:'long'})+' au '+dl(e,{day:'numeric',month:'long'});
-  $('days').innerHTML=J.map((n,i)=>{const d=plus(week,i),k=iso(d);return`<div class="day${k===t?' now':''}"><h3>${n}<span>${dl(d,{day:'numeric',month:'short'})}</span></h3>${['midi','soir'].map(s=>{const m=meals[k+'_'+s];return`<button class="slot${m?'':' empty'}" data-act="slot" data-v="${k}_${s}" aria-label="${n} ${s}${m?' : '+esc(m.title):', ajouter un repas'}"><small>${SL[s]}</small>${m?esc(m.title):'Ajouter'}</button>`}).join('')}</div>`}).join('');
+  $('days').innerHTML=J.map((n,i)=>{const d=plus(week,i),k=iso(d);return`<div class="day${k===t?' now':''}"><h3>${n}<span>${dl(d,{day:'numeric',month:'short'})}</span></h3>${['midi','soir'].map(s=>{const m=meals[k+'_'+s],q=k+'_'+s,e=q===nk?' next':q<nk?' past':'';return`<button class="slot${m?'':' empty'}${e}" data-act="slot" data-v="${k}_${s}" aria-label="${n} ${s}${e===' next'?', prochain repas':e?', passé':''}${m?' : '+esc(m.title):', ajouter un repas'}"><small>${SL[s]}${e===' next'?' · prochain repas':''}</small><span class="t">${m?esc(m.title):'Ajouter'}</span></button>`}).join('')}</div>`}).join('');
   const L=Object.entries(items).sort((a,b)=>(a[1].at||0)-(b[1].at||0)),left=L.filter(x=>!x[1].done).length;
   $('count').textContent=L.length?left+(left>1?' restants':' restant'):'';$('clear').hidden=left===L.length;$('vider').hidden=!L.length;
   $('items').innerHTML=L.length?R.map(r=>{const g=L.filter(x=>(R.includes(x[1].rayon)?x[1].rayon:'Divers')===r).sort((a,b)=>!!a[1].done-!!b[1].done);return g.length?`<h3>${r}</h3>`+g.map(([id,x])=>`<div class="it${x.done?' done':''}"><label><input type="checkbox" data-id="${esc(id)}"${x.done?' checked':''}><span>${esc(x.name)}${x.qty?` <b>${esc(x.qty)}</b>`:''}</span></label><button class="bare" data-act="delitem" data-v="${esc(id)}" aria-label="Supprimer ${esc(x.name)}">✕</button></div>`).join(''):''}).join(''):`<p class="void">${ready?'La liste est vide. Ajoutez un article, ou plusieurs séparés par des virgules.':'Chargement…'}</p>`}
@@ -186,7 +190,7 @@ const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.ma
 function openSlot(id){cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=dayname(d)+' '+s;$('mname').value=m?.title||'';
   $('mday').innerHTML=dayOpts(d);$('mslot').value=s;$('mmove').hidden=$('mdel').hidden=!m;
   $('mbody').innerHTML=m?det(m)+(m.ingredients?.length?'<div class="row"><button data-act="meal2list">Mettre les ingrédients dans la liste</button><button data-act="gardermeal">'+(recipes[rid(m.title)]?'Enregistrée ✓':'Enregistrer la recette')+'</button></div>':''):'';
-  $('mpd').open=!m;$('mdlg').showModal();if(!m)$('mname').focus()}
+  $('mpd').open=!m;$('mchg').hidden=!m||id<nextKey();$('mdlg').showModal();if(!m)$('mname').focus()}
 function chips(){$('chips').innerHTML=ings.map((x,i)=>`<button data-act="unchip" data-v="${i}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('')}
 const rid=t=>'r-'+fid(t);
 const manque=x=>!(allFoods()[fid(x.nom)]||{}).on&&!/^(huile|sel|poivre|eau)\b/.test(norm(x.nom));
@@ -211,7 +215,14 @@ function ask(){takeIng();const have=[...foodNames(true),...ings];
 function openAI(t){target=t||'';$('ait').textContent=t?`Idées pour ${dayname(t.split('_')[0]).toLowerCase()} ${t.split('_')[1]}`:'Idées de recettes';chips();drawRecs();$('aidlg').showModal()}
 function tab(v){document.body.dataset.tab=v;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 
+const nextKey=()=>{const[n,s]=nextMeal();return iso(plus(new Date(),n))+'_'+s};
 const nextMeal=()=>{const h=new Date().getHours();return h<14?[0,'midi']:h<22?[0,'soir']:[1,'midi']};
+const vus={},annul={};
+const choix=o=>({have:foodNames(true),ppl:+$('ppl').value||2,tim:$('tim').value,avoid:$('avoid').value,niv:$('niv').value,sauce:$('sau').value,viande:$('via').value,...o});
+/* Met une recette au planning ; lot() fait plusieurs changements d'un coup et rend la fonction qui les annule */
+function place(id,r,ppl,liste){put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl});if(liste)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon))}
+function lot(f){const am={...meals},ai={...items};f();const mm=Object.keys(meals).filter(k=>meals[k]!==am[k]).map(k=>[k,meals[k]]),mi=Object.keys(items).filter(k=>items[k]!==ai[k]).map(k=>[k,items[k]]);
+  return()=>{mm.forEach(([k,v])=>{if(meals[k]?.title===v.title)put('meals',k,am[k]||null)});mi.forEach(([k,v])=>{if(items[k]&&items[k].qty===v.qty&&!items[k].done)put('items',k,ai[k]||null)})}}
 const A={ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),
   week:b=>{week=+b.dataset.v?plus(week,7*b.dataset.v):monday();draw()},
   slot:b=>openSlot(b.dataset.v),aislot:()=>{$('mdlg').close();openAI(cur)},
@@ -233,8 +244,23 @@ const A={ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},ta
     $('sq').innerHTML=`<option value="${iso(t)}">Aujourd'hui</option><option value="${iso(plus(t,1))}">Demain</option><option value="${iso(plus(l,7))}">Lundi ${p(plus(l,7))}</option>`;
     if(!$('sn').options.length)$('sn').innerHTML=Array.from({length:14},(_,i)=>`<option value="${i+1}"${i===6?' selected':''}>${i+1} jour${i?'s':''}</option>`).join('');
     $('spd').open=!foodNames(true).length;
-    const c=['via','niv','sau','tim'].map(x).filter(Boolean);$('scrit').textContent=`Pour ${+$('ppl').value||2} personnes. `+(c.length?'Vos choix de recettes : '+c.join(' ; ')+'.':'Viande, poisson et légumes sont alternés.')+($('avoid').value.trim()?' À éviter : '+$('avoid').value.trim()+'.':'');
+    $('sv').innerHTML=$('via').innerHTML;$('sv').value=$('via').value;
+    const c=['niv','sau','tim'].map(x).filter(Boolean);$('scrit').textContent=`Pour ${+$('ppl').value||2} personnes. `+(c.length?'Vos choix de recettes : '+c.join(' ; ')+'.':'')+($('avoid').value.trim()?' À éviter : '+$('avoid').value.trim()+'.':'');
     $('smsg').hidden=true;$('sdlg').showModal()},
+  adapter:()=>{const nk=nextKey(),F=foodNames(true);if(!F.length)return toast('Cochez d\'abord vos aliments dans « Préparer les repas »');
+    const L=Object.keys(meals).filter(k=>k>=nk&&meals[k].ingredients?.length).sort(),B=L.filter(k=>meals[k].ingredients.some(manque));tab('plan');
+    if(!L.length)return toast('Aucun repas à venir à mettre à jour');if(!B.length)return toast('Tous les repas prévus sont faisables avec vos aliments');
+    const M=menuSemaine(B.length,choix({strict:true,deja:L.map(k=>meals[k].title)})),X=B.slice(0,M.length),r=B.length-M.length;
+    if(!M.length)return toast('Pas assez d\'aliments pour remplacer '+(r>1?'ces '+r+' repas':'ce repas'));
+    toast((M.length>1?M.length+' repas changés':'1 repas changé')+(r?`, ${r} ${r>1?'demandent':'demande'} encore des achats`:''),lot(()=>X.forEach((k,i)=>place(k,M[i],+$('ppl').value||2,false))))},
+  changer:b=>{const id=cur,v=b.dataset.v,ppl=+$('ppl').value||2;vus[id]=[...(vus[id]||[]),meals[id].title];
+    const deja=[...vus[id],...Object.keys(meals).filter(k=>k>=nextKey()).map(k=>meals[k].title)],o=choix({viande:v||$('via').value,max:1,deja});
+    const neuf=l=>l.find(r=>!deja.includes(r.titre));let r=neuf(proposer({...o,strict:true}))||neuf(proposer(o));
+    if(!r){vus[id]=[meals[id].title];r=proposer(o).find(x=>x.titre!==meals[id].title)}
+    if(!r)return toast('Aucune autre recette ne correspond');
+    annul[id]?.();
+    const a=r.ingredients.filter(x=>x.manquant).map(x=>x.nom.toLowerCase()),d=annul[id]=lot(()=>place(id,r,ppl,true));$('mdlg').close();openSlot(id);
+    toast(r.titre+(a.length?'. Ajouté aux courses : '+a.join(', '):'. Vous avez tout ce qu\'il faut'),()=>{d();delete annul[id];$('mdlg').close()})},
   genere:b=>{const strict=!!b.dataset.v,N=+$('sn').value,d0=from($('sq').value),now=new Date(),T=iso(now),L=[];
     for(let i=0;i<N;i++)for(const s of $('sm').value.split(' ')){const d=iso(plus(d0,i)),id=d+'_'+s;if(d===T&&now.getHours()>=(s==='midi'?14:22))continue;if(meals[id]&&!$('srempl').checked)continue;L.push(id)}
     const dit=t=>{$('smsg').textContent=t;$('smsg').hidden=false};
@@ -243,13 +269,10 @@ const A={ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},ta
     const ppl=+$('ppl').value||2,fin=iso(plus(d0,N-1)),prevus=Object.entries(meals).filter(([k])=>k>=$('sq').value&&k<=fin+'_z'&&!L.includes(k)).map(x=>x[1].title);
     const M=menuSemaine(L.length,{have:foodNames(true),ppl,tim:$('tim').value,avoid:$('avoid').value,niv:$('niv').value,sauce:$('sau').value,viande:$('via').value,strict,deja:prevus});
     if(!M.length)return dit(strict?'Aucune recette possible uniquement avec ces aliments. Cochez-en d\'autres, ou choisissez aussi des aliments à acheter.':'Aucune recette ne correspond à vos choix. Changez-les dans « Que faire à manger ».');
-    const am={...meals},ai={...items};
     const voulu=L.length;L.length=Math.min(L.length,M.length);
-    L.forEach((id,i)=>{const r=M[i];put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl});
-      if(!strict)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon))});
-    const mi=Object.keys(items).filter(k=>items[k]!==ai[k]).map(k=>[k,items[k]]),mm=L.map(k=>[k,meals[k]]);
+    const defait=lot(()=>L.forEach((id,i)=>place(id,M[i],ppl,!strict)));
     week=plus(d0,-((d0.getDay()+6)%7));tab('plan');const court=L.length<voulu;if(court)dit(`${L.length} repas sur ${voulu} ${L.length>1?'sont prêts':'est prêt'}. Vos aliments ne suffisent pas pour le reste : cochez-en d'autres, ou complétez avec des aliments à acheter.`);else $('sdlg').close();draw();
-    toast(L.length>1?L.length+' repas ajoutés au planning':'1 repas ajouté au planning',()=>{mm.forEach(([k,v])=>{if(meals[k]?.title===v.title)put('meals',k,am[k]||null)});mi.forEach(([k,v])=>{if(items[k]&&items[k].qty===v.qty&&!items[k].done)put('items',k,ai[k]||null)})})},
+    toast(L.length>1?L.length+' repas ajoutés au planning':'1 repas ajouté au planning',defait)},
   garder:b=>{garder(recs[b.dataset.v]);b.textContent='Enregistrée ✓'},
   gardermeal:b=>{const m=meals[cur];garder({...m,titre:m.title});b.textContent='Enregistrée ✓'},
   oublier:b=>{const id=b.dataset.v,x=recipes[id];put('recipes',id,null);toast('Recette retirée',()=>put('recipes',id,x))},
@@ -268,12 +291,12 @@ $('mform').addEventListener('submit',e=>{e.preventDefault();const t=$('mname').v
   const m=meals[cur],to=m?$('mday').value+'_'+$('mslot').value:cur,o=meals[to];put('meals',to,{...(m||{}),title:t});
   if(to!==cur)put('meals',cur,o||null);$('mdlg').close();toast(to!==cur&&o?'Repas échangés':'Repas enregistré')});
 const prefs=()=>{const v={avoid:$('avoid').value,ppl:+$('ppl').value||2,niv:$('niv').value,sau:$('sau').value,via:$('via').value,stk:$('stk').value};if(db)db.doc('settings/ia').set(v).catch(fail);else try{localStorage.setItem('cr-prefs',JSON.stringify(v))}catch{}};
-$('avoid').addEventListener('change',prefs);['ppl','niv','sau','via','stk'].forEach(i=>$(i).addEventListener('change',prefs));
+$('sv').addEventListener('change',()=>{$('via').value=$('sv').value;prefs()});$('avoid').addEventListener('change',prefs);['ppl','niv','sau','via','stk'].forEach(i=>$(i).addEventListener('change',prefs));
 const setPrefs=p=>{if(p){if(document.activeElement!==$('avoid'))$('avoid').value=p.avoid||'';if(document.activeElement!==$('ppl'))$('ppl').value=p.ppl||2;$('niv').value=p.niv||'';$('sau').value=p.sau||'';$('via').value=p.via||'';$('stk').value=p.stk||''}};
 
 async function start(s){if(s?.week){week=from(s.week);ings=s.ings||[];recs=s.recs||[];$('newitem').value=s.item||'';$('ing').value=s.ing||''}
   tab(s?.tab||'plan');draw();if(s?.ai)openAI(s.target);
-  let day=iso(new Date());setInterval(()=>{const n=iso(new Date());if(n!==day){const cw=iso(week)===iso(plus(from(day),-((from(day).getDay()+6)%7)));day=n;if(cw)week=monday();draw()}},60000);
+  let day=iso(new Date()),nk0=nextKey();setInterval(()=>{const k=nextKey();if(k!==nk0){nk0=k;draw()}const n=iso(new Date());if(n!==day){const cw=iso(week)===iso(plus(from(day),-((from(day).getDay()+6)%7)));day=n;if(cw)week=monday();draw()}},60000);
   const tm=setTimeout(()=>note("Les données n'arrivent pas encore. Vérifiez la connexion."),10000);
   db=window.__db;
   const got=new Set(),sub=(c,f)=>db.collection(c).onSnapshot(q=>{f(Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(!q.metadata.fromCache){got.add(c);if(got.size===4){ready=true;clearTimeout(tm);note('')}}draw()},()=>{clearTimeout(tm);note("La connexion aux données est coupée. Rechargez la page.")});
