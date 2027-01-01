@@ -126,11 +126,13 @@ dialog::backdrop{background:#170913b0}
 <div id="sgos"><p id="smsg" role="status" hidden></p><button class="go" id="sgo" data-act="genere" data-v="1">Uniquement avec les aliments que j'ai</button><button id="sgo2" data-act="genere">Aussi avec des aliments à acheter<small>Ils iront dans la liste de courses</small></button></div></div></dialog>
 <dialog id="mdlg" aria-labelledby="mt"><div class="dh"><h2 id="mt"></h2><button data-act="close">Fermer</button></div><div class="db">
 <button class="go" id="mpas" data-act="pas" data-src="m" style="min-height:62px;font-size:21px">Faire la recette pas à pas</button>
+<div id="mbody"></div>
+<details class="pd" id="mmod"><summary id="msum">Modifier ou changer ce repas</summary><div class="db" style="padding:0">
 <form id="mform" class="db" style="padding:0"><label>Repas<input id="mname" placeholder="Ex. Gratin de courgettes" autocomplete="off"></label>
 <div class="two" id="mmove"><label>Jour<select id="mday"></select></label><label>Moment<select id="mslot"><option value="midi">Midi</option><option value="soir">Soir</option></select></label></div>
 <label class="chk"><input type="checkbox" id="lib2">Idées avec des produits que je n'ai pas forcément</label>
 <div class="put"><button class="go">Enregistrer</button><button type="button" id="mai" data-act="aislot">Trouver une idée de recette</button><button type="button" id="mdel" data-act="delmeal">Supprimer</button></div></form>
-<div id="mchg" class="rec"><h3>Changer ce repas</h3><div id="mhache" class="put"></div><div class="two"><label>Viande ou poisson<select id="cvia"></select></label><label>Sauce<select id="csau"><option value="">Peu importe</option><option value="en sauce">En sauce</option><option value="sans sauce">Sans sauce</option></select></label></div><div class="put"><button data-act="changer" data-v="sans">Sans viande</button><button data-act="changer" data-v="viande">Avec viande</button><button class="go" data-act="changer" data-v="">Une autre recette</button></div></div><div id="mbody"></div>
+<div id="mchg" class="rec"><h3>Changer ce repas</h3><div id="mhache" class="put"></div><div class="two"><label>Viande ou poisson<select id="cvia"></select></label><label>Sauce<select id="csau"><option value="">Peu importe</option><option value="en sauce">En sauce</option><option value="sans sauce">Sans sauce</option></select></label></div><div class="put"><button data-act="changer" data-v="sans">Sans viande</button><button data-act="changer" data-v="viande">Avec viande</button><button class="go" data-act="changer" data-v="">Une autre recette</button></div></div></div></details>
 <details class="pd" id="mpd"><summary>Nos aliments : <span class="pn"></span></summary><p>Cochez ce que vous avez à la maison. Ça reste coché pour les prochains repas ; décochez quand il n'y en a plus.</p>
 <form class="addf"><label for="ing2">Ajouter un autre aliment</label><div class="put"><input id="ing2" placeholder="Ex. pois cassés, boudin" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></div></form><div class="pan"></div></details></div></dialog>
 <style>
@@ -141,12 +143,13 @@ dialog::backdrop{background:#170913b0}
 #ping{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 20px}#ping label{display:flex;align-items:center;gap:12px;min-height:50px;font-size:21px;font-weight:400}
 #padu{background:var(--tint);border-radius:14px;padding:12px 16px;font-size:18px;font-weight:600}
 #pvoix,#pnav{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 12px;flex:none}#pvoix button{flex:1 1 200px}#pvoix button[aria-pressed=true]{background:var(--bg);outline:2px solid var(--red)}
+#pvmsg{padding:0 20px 10px;color:var(--soft);flex:none}
 #pnav button{flex:1;min-height:74px;font-size:24px;border-radius:18px}#pnav .go{flex:2}
 @media(max-width:560px){#pnav button{min-height:64px;font-size:18px;padding:8px}}
 </style>
 <dialog id="pdlg" aria-labelledby="pt"><div class="dh"><h2 id="pt"></h2><button data-act="close">Fermer</button></div><div id="pbar"><i></i></div>
 <div id="pzone"><p id="pnum"></p><p id="ptxt" aria-live="polite"></p><ul id="ping"></ul><p id="padu">Fais cette étape avec un adulte.</p></div>
-<div id="pvoix"><button id="plire" data-act="plire" aria-pressed="false">Lire à voix haute</button></div>
+<div id="pvoix"><button id="plire" data-act="plire" aria-pressed="false">Lire à voix haute</button><button id="pmic" data-act="pmic" aria-pressed="false">Avancer en disant « suivant »</button></div><p id="pvmsg" role="status" hidden></p>
 <div id="pnav"><button id="pprec" data-act="pprec">Précédent</button><button class="go" id="psuiv" data-act="psuiv">Suivant</button></div></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button data-act="undo">Annuler</button></div>
 <script>
@@ -209,11 +212,11 @@ const ingLine=x=>`<li>${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</li>`;
 const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.map(ingLine).join('')}</ul>`:'')+(m.etapes?.length?`<h3 style="margin-top:12px">Préparation</h3><ol>${m.etapes.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'');
 
 let vu1;
-function openSlot(id){if(vu1!==id){vu1=id;$('cvia').innerHTML=$('via').innerHTML;$('cvia').value=$('csau').value=''}cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=dayname(d)+' '+s;$('mname').value=m?.title||'';
+function openSlot(id,suite){if(vu1!==id){vu1=id;$('cvia').innerHTML=$('via').innerHTML;$('cvia').value=$('csau').value=''}cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=m?m.title+', '+dayname(d).toLowerCase()+' '+s:dayname(d)+' '+s;$('mname').value=m?.title||'';
   $('mday').innerHTML=dayOpts(d);$('mslot').value=s;$('mmove').hidden=$('mdel').hidden=!m;
   $('mbody').innerHTML=m?det(m)+(m.ingredients?.length?'<div class="row"><button data-act="meal2list">Mettre les ingrédients dans la liste</button><button data-act="gardermeal">'+(recipes[rid(m.title)]?'Enregistrée ✓':'Enregistrer la recette')+'</button></div>':''):'';
   const h=m?.ingredients?.find(x=>HACHE[fid(x.nom)]);$('mhache').innerHTML=h?`<button data-act="hache">Garder ce repas, avec ${HACHE[fid(h.nom)]==='Steaks hachés'?'des steaks hachés':'du bœuf haché'}</button>`:'';
-  $('mpas').hidden=!m?.etapes?.length;$('mpd').open=!m;$('mchg').hidden=!m||id<nextKey();$('mdlg').showModal();if(!m)$('mname').focus()}
+  $('mpas').hidden=!m?.etapes?.length;$('msum').hidden=!m;$('mmod').open=!!suite||!m?.etapes?.length;$('mpd').open=!m;$('mchg').hidden=!m||id<nextKey();$('mdlg').showModal();if(!m)$('mname').focus()}
 function chips(){$('chips').innerHTML=ings.map((x,i)=>`<button data-act="unchip" data-v="${i}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('')}
 const HACHE={'boeuf-hache':'Steaks hachés','steak-hache':'Bœuf haché'};
 const rid=t=>'r-'+fid(t);
@@ -243,10 +246,12 @@ const nextKey=()=>{const[n,s]=nextMeal();return iso(plus(new Date(),n))+'_'+s};
 const nextMeal=()=>{const h=new Date().getHours();return h<14?[0,'midi']:h<22?[0,'soir']:[1,'midi']};
 const vus={},annul={};
 const choix=o=>({have:foodNames(true),ppl:+$('ppl').value||2,tim:$('tim').value,avoid:$('avoid').value,niv:$('niv').value,sauce:$('sau').value,viande:$('via').value,...o});
+/* Toute recette mise au planning va aussi dans « Mes recettes » */
+function retenir(m){const t=m.titre||m.title,id=rid(t);if(!m.etapes?.length||recipes[id])return;put('recipes',id,{titre:t,resume:m.resume||'',minutes:m.minutes||0,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes,at:Date.now(),auto:true})}
 /* Met une recette au planning ; lot() fait plusieurs changements d'un coup et rend la fonction qui les annule */
-function place(id,r,ppl,liste){put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl});if(liste)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon))}
-function lot(f){const am={...meals},ai={...items};f();const mm=Object.keys(meals).filter(k=>meals[k]!==am[k]).map(k=>[k,meals[k]]),mi=Object.keys(items).filter(k=>items[k]!==ai[k]).map(k=>[k,items[k]]);
-  return()=>{mm.forEach(([k,v])=>{if(meals[k]?.title===v.title)put('meals',k,am[k]||null)});mi.forEach(([k,v])=>{if(items[k]&&items[k].qty===v.qty&&!items[k].done)put('items',k,ai[k]||null)})}}
+function place(id,r,ppl,liste){put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl});retenir({...r,ppl});if(liste)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon))}
+function lot(f){const am={...meals},ai={...items},ar={...recipes};f();const mr=[...new Set([...Object.keys(ar),...Object.keys(recipes)])].filter(k=>recipes[k]!==ar[k]).map(k=>[k,ar[k]]);const mm=Object.keys(meals).filter(k=>meals[k]!==am[k]).map(k=>[k,meals[k]]),mi=Object.keys(items).filter(k=>items[k]!==ai[k]).map(k=>[k,items[k]]);
+  return()=>{mr.forEach(([k,v])=>put('recipes',k,v||null));mm.forEach(([k,v])=>{if(meals[k]?.title===v.title)put('meals',k,am[k]||null)});mi.forEach(([k,v])=>{if(items[k]&&items[k].qty===v.qty&&!items[k].done)put('items',k,ai[k]||null)})}}
 /* Pas à pas : les ingrédients, puis une étape par écran */
 let P=null,veille=null;const posP={};
 const DANGER=/cui(re|t|sson)|\bfour\b|enfourn|poêle|cocotte|casserole|dor(er|é)|grill|gratin|bouill|mijot|chauff|fondre|fondu|revenir|réserver|caram|coup(er|é)|éminc|hach(er|é)|épluch|mixer|rondelle|tronçon|évider|creuser/i;
@@ -259,13 +264,30 @@ function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fi
   $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</label></li>`).join('');
   $('padu').hidden=!i||fin||!DANGER.test(P.r.etapes[i-1]);$('pprec').disabled=!i;$('psuiv').textContent=fin?'Terminer':i===n?"J'ai fini":i?'Suivant':'Commencer';$('pzone').scrollTop=0;parler()}
 function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){$('pdlg').close();return}P.i=Math.max(0,P.i+d);dessinePas()}
+/* Écoute continue faite sur l'appareil (dossier voix/) : pas celle d'Android, qui bipe à chaque relance */
+let vmod=null,ecoute=null,micOn=false;
+const MOTS=['suivant','suivante','précédent','répète'],pmsg=t=>{$('pvmsg').textContent=t||'';$('pvmsg').hidden=!t};
+const moteur=()=>vmod||=(async()=>{if(!window.Vosk)await new Promise((ok,ko)=>{const e=document.createElement('script');e.src='voix/vosk.js';e.onload=ok;e.onerror=()=>{e.remove();ko(Error('reseau'))};document.head.append(e)});
+  return await Vosk.createModel(new URL('voix/fr.tar.gz',location.href).href)})().catch(e=>{vmod=null;throw e});
+function couperMic(){const e=ecoute;ecoute=null;if(!e)return;e.flux?.getTracks().forEach(t=>t.stop());e.noeud?.disconnect();try{e.rec?.remove()}catch{}e.ctx?.close().catch(()=>{})}
+async function ecouter(){if(!micOn||ecoute||!P||document.hidden)return;const e=ecoute={},fini=()=>ecoute!==e;
+  try{e.ctx=new(window.AudioContext||window.webkitAudioContext)();pmsg("Préparation de l'écoute… La première fois, cela peut prendre une minute.");
+    const f=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}});if(fini()){f.getTracks().forEach(t=>t.stop());return}e.flux=f;
+    const m=await moteur();if(fini())return;await e.ctx.resume();
+    const k=e.rec=new m.KaldiRecognizer(e.ctx.sampleRate,JSON.stringify([...MOTS,'[unk]']));k.setWords(true);let der=0;
+    k.on('result',x=>{if(fini())return;const w=(x.result.result||[]).filter(y=>MOTS.includes(y.word)&&y.conf>=.7).pop();if(!w||Date.now()-der<1200)return;der=Date.now();
+      if(w.word==='précédent')pas(-1);else if(w.word==='répète'){$('plire').setAttribute('aria-pressed','true');parler()}else pas(1)});
+    const src=e.ctx.createMediaStreamSource(f),n=e.noeud=e.ctx.createScriptProcessor(4096,1,1);n.onaudioprocess=x=>{if(!fini()&&!window.speechSynthesis?.speaking)try{k.acceptWaveform(x.inputBuffer)}catch{}};src.connect(n);n.connect(e.ctx.destination);
+    pmsg("J'écoute : dites « suivant », « précédent » ou « répète ».")}
+  catch(x){if(fini())return;reglerMic(false);pmsg(x?.name==='NotAllowedError'||x?.name==='NotFoundError'?"Le micro n'est pas autorisé. Utilisez le bouton « Suivant ».":"L'écoute n'a pas pu démarrer. Vérifiez Internet pour la première fois, ou utilisez le bouton « Suivant ».")}}
+function reglerMic(on){micOn=on;$('pmic').setAttribute('aria-pressed',String(on));if(on)ecouter();else{couperMic();pmsg('')}}
 async function eveil(){try{if(P&&!document.hidden)veille=await navigator.wakeLock?.request('screen');if(!P)veille?.release()}catch{}}
-$('pdlg').addEventListener('close',()=>{P=null;window.speechSynthesis?.cancel();try{veille?.release()}catch{}veille=null});
-document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden)window.speechSynthesis?.cancel();else eveil()});
-$('plire').hidden=!window.speechSynthesis;
+$('pdlg').addEventListener('close',()=>{P=null;couperMic();pmsg('');window.speechSynthesis?.cancel();try{veille?.release()}catch{}veille=null});
+document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden){window.speechSynthesis?.cancel();couperMic()}else{eveil();ecouter()}});
+$('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(navigator.mediaDevices?.getUserMedia&&window.WebAssembly);
 try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
-const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil()},
-  psuiv:()=>pas(1),pprec:()=>pas(-1),
+const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
+  pmic:()=>reglerMic(!micOn),psuiv:()=>pas(1),pprec:()=>pas(-1),
   plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
   ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),
   week:b=>{week=+b.dataset.v?plus(week,7*b.dataset.v):monday();draw()},
@@ -303,7 +325,7 @@ const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:
     const tour=st?'Émietter les steaks hachés et les utiliser comme du bœuf haché, à cuire à cœur.':'Former '+(nb>1?nb+' steaks':'un steak')+' avec le bœuf haché, à cuire à cœur.',et=(m.etapes||[]).filter(x=>!/^(Émietter les steaks hachés et|Former .* avec le bœuf haché,)/.test(x)),retour=et.length<(m.etapes||[]).length;
     const v={...m,title:swap(m.title),ingredients:m.ingredients.map((x,k)=>k===i?b:x),etapes:retour?et:[tour,...et]};
     const F=Object.entries(items).find(([,x])=>!x.done&&norm(x.name)===norm(a.nom)&&x.qty===a.quantite);if(F)put('items',F[0],null);
-    const d=lot(()=>{put('meals',id,v);if(F&&b.manquant)addItem(nom,b.quantite,b.rayon)});$('mdlg').close();openSlot(id);
+    const d=lot(()=>{put('meals',id,v);if(F&&b.manquant)addItem(nom,b.quantite,b.rayon);retenir(v)});$('mdlg').close();openSlot(id,true);
     toast(nom+(F&&b.manquant?' : liste de courses mise à jour':' à la place'),()=>{d();if(F)put('items',...F);$('mdlg').close()})},
   changer:b=>{const id=cur,v=b.dataset.v,c=$('cvia').value,ppl=+$('ppl').value||2,libre=$('lib').checked;vus[id]=[...(vus[id]||[]),meals[id].title];
     const viande=v==='viande'?(/^x:/.test(c)?c:'viande'):v||c||$('via').value;
@@ -312,7 +334,7 @@ const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:
     if(!r){vus[id]=[meals[id].title];r=[...proposer({...o,max:2}),...proposer({...large,max:2})].find(x=>x.titre!==meals[id].title)}
     if(!r)return toast('Aucune autre recette ne correspond à ces choix');
     annul[id]?.();
-    const a=r.ingredients.filter(x=>x.manquant).map(x=>x.nom.toLowerCase()),d=annul[id]=lot(()=>place(id,r,ppl,true));$('mdlg').close();openSlot(id);
+    const a=r.ingredients.filter(x=>x.manquant).map(x=>x.nom.toLowerCase()),d=annul[id]=lot(()=>{const vieux=meals[id].title;place(id,r,ppl,true);const x=recipes[rid(vieux)];if(x?.auto&&!Object.values(meals).some(y=>y.title===vieux))put('recipes',rid(vieux),null)});$('mdlg').close();openSlot(id,true);
     toast(r.titre+(a.length?'. Ajouté aux courses : '+a.join(', '):'. Vous avez tout ce qu\'il faut'),()=>{d();delete annul[id];$('mdlg').close()})},
   genere:b=>{const strict=!!b.dataset.v,N=+$('sn').value,d0=from($('sq').value),now=new Date(),T=iso(now),L=[];
     for(let i=0;i<N;i++)for(const s of $('sm').value.split(' ')){const d=iso(plus(d0,i)),id=d+'_'+s;if(d===T&&now.getHours()>=(s==='midi'?14:22))continue;if(meals[id]&&!$('srempl').checked)continue;L.push(id)}
@@ -330,7 +352,7 @@ const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:
   gardermeal:b=>{const m=meals[cur];garder({...m,titre:m.title});b.textContent='Enregistrée ✓'},
   oublier:b=>{const id=b.dataset.v,x=recipes[id];put('recipes',id,null);toast('Recette retirée',()=>put('recipes',id,x))},
   plan:b=>{const sv=b.dataset.src==='s',r=sv?frais(recipes[b.dataset.v]):recs[b.dataset.v],d=$(b.dataset.src+'d'+b.dataset.v).value,s=b.dataset.s,id=d+'_'+s,old=meals[id];
-    put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl:r.ppl||0});
+    put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl:r.ppl||0});retenir(r);
     if($(sv?'miss2':'miss').checked)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon));
     b.textContent='Ajouté';setTimeout(()=>{b.textContent='Ajouter au planning '+s},2500);
     toast(`${old?'Repas remplacé':'Ajouté'} : ${dayname(d).toLowerCase()} ${s}`,()=>put('meals',id,old||null))}};
@@ -353,7 +375,7 @@ async function start(s){if(s?.week){week=from(s.week);ings=s.ings||[];recs=s.rec
   let day=iso(new Date()),nk0=nextKey();setInterval(()=>{const k=nextKey();if(k!==nk0){nk0=k;draw()}const n=iso(new Date());if(n!==day){const cw=iso(week)===iso(plus(from(day),-((from(day).getDay()+6)%7)));day=n;if(cw)week=monday();draw()}},60000);
   const tm=setTimeout(()=>note("Les données n'arrivent pas encore. Vérifiez la connexion."),10000);
   db=window.__db;
-  const got=new Set(),sub=(c,f)=>db.collection(c).onSnapshot(q=>{f(Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(!q.metadata.fromCache){got.add(c);if(got.size===4){ready=true;clearTimeout(tm);note('')}}draw()},()=>{clearTimeout(tm);note("La connexion aux données est coupée. Rechargez la page.")});
+  const got=new Set(),sub=(c,f)=>db.collection(c).onSnapshot(q=>{f(Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(!q.metadata.fromCache){got.add(c);if(got.size===4){if(!ready){ready=true;try{if(!localStorage.getItem('courses-auto')){Object.values(meals).forEach(retenir);localStorage.setItem('courses-auto','1')}}catch{}}clearTimeout(tm);note('')}}draw()},()=>{clearTimeout(tm);note("La connexion aux données est coupée. Rechargez la page.")});
   sub('meals',v=>meals=v);sub('items',v=>items=v);sub('foods',v=>foods=v);sub('recipes',v=>recipes=v);db.doc('settings/ia').onSnapshot(d=>{if(d.exists)setPrefs(d.data())},()=>{})}
 if(window.__ouvert)start();
 }
