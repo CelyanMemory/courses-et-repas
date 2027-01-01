@@ -53,13 +53,21 @@ Tarte chèvre et courgettes|2|0|50|Pâte feuilletée:1;Courgettes:2;Fromage de c
 /* Familles d'aliments à éviter : mot saisi -> ingrédients concernés */
 const EVITER=[[/porc/,/porc|jambon|lardon|saucisse/],[/viande|vegetar/,/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon|bouillon/],[/vegan|vegetal/,/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon|bouillon|saumon|poisson|thon|crevette|oeuf|lait$|beurre|creme|from|mozza|parmesan|feta|pate/],[/lait|lactose|laitier/,/^lait$|beurre|creme|yaourt|fromage|mozza|parmesan|feta|pate (feuill|bris)|puree|pain|jambon|saucisse|bouillon/],[/gluten|\bble\b/,/^pates$|semoule|farine|pain|tortilla|pate (feuill|bris)|pane|saucisse|merguez|bouillon|frites/],[/oeuf/,/oeuf|^pates$|pane|pate (feuill|bris)/],[/poisson/,/poisson|saumon|thon/],[/crustace|fruits? de mer/,/crevette/],[/arachide|cacahu|noix|fruits? a coque|noisette|amande/,/chocolat|curry|pate (feuill|bris)|pain/],[/moutarde/,/moutarde|bouillon|curry|saucisse|merguez/],[/celeri/,/bouillon|sauce tomate|curry|saucisse/],[/soja/,/pain|pate (feuill|bris)|pane|bouillon|saucisse|merguez|tortilla|thon en boite/],[/fromage/,/fromage|mozza|parmesan|feta/],[/boeuf/,/boeuf|steak|merguez|bouillon/]];
 const VIANDE=/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon/,POISSON=/saumon|poisson|thon|crevette/,contient=(r,x)=>r.i.some(([n])=>x.test(norm(n)));
-function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja}){
+function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja,max:nb=4}){
   const H=new Set(have.map(fid)),base=/^(huile|sel|poivre|eau)\b/,stop=/^(de|du|des|les|la|le|et|ou|aux?|pas|sans|rien|allergie|allergique)$/;
   const mots=norm(avoid).split(/[,;.\/\n]| et | ou /).map(s=>s.split(/\s+/).filter(w=>w&&!stop.test(w)).join(' ')).filter(Boolean);
   const mauvais=r=>mots.some(m=>{const g=EVITER.filter(x=>x[0].test(m)).map(x=>x[1]),k=fid(m),t=norm(r.t);return r.i.some(([n])=>g.some(x=>x.test(norm(n)))||(k.length>2&&fid(n).includes(k)))||(k.length>2&&fid(t).includes(k))});
   const max=+(/\d+/.exec(tim)||[999])[0];
   const ok=LIVRE.filter(r=>r.m<=max&&(!niv||r.n===(niv==='simple'?2:1))&&(!sauce||r.s===(sauce==='en sauce'?1:0))&&(!viande||(viande==='viande'?contient(r,VIANDE):viande==='poisson'?contient(r,POISSON):!contient(r,VIANDE)&&(viande==='sans'||!contient(r,POISSON))))&&!mauvais(r));
-  let l=ok.filter(r=>!deja.includes(r.t));if(l.length<Math.min(4,ok.length))l=ok;
+  let l=ok.filter(r=>!deja.includes(r.t));if(l.length<Math.min(nb,ok.length))l=ok;
   const note=r=>{const q=r.i.filter(x=>!base.test(norm(x[0])));return q.filter(x=>H.has(fid(x[0]))).length/q.length+Math.random()*(H.size?.12:1)};
   const q=s=>{const m=/^([\d.]+)\s*(.*)$/.exec(s||'');if(!m)return s||'';let n=m[1]*ppl/2,u=m[2];n=/^(g|cl)$/.test(u)?(u==='g'?Math.round(n/10)*10:Math.ceil(n)):Math.ceil(n*2)/2;if(!u||/tranche|gousse|boîte|cuisse|escalope|filet|pavé|côte|pain/.test(u))n=n<1?n:Math.ceil(n);if(n>1&&/^(gousse|boîte)$/.test(u))u+='s';return(String(n).replace('.',',')+' '+u).trim()};
-  return l.map(r=>[note(r),r]).sort((a,b)=>b[0]-a[0]).slice(0,4).map(([,r])=>({titre:r.t,resume:r.n===1?'Très facile.':'Simple.',minutes:r.m,ingredients:r.i.map(([n,x])=>({nom:n,quantite:q(x),rayon:(BASE[fid(n)]||{}).rayon||rayon(n),manquant:!H.has(fid(n))&&!base.test(norm(n))})),etapes:r.e}))}
+  return l.map(r=>[note(r),r]).sort((a,b)=>b[0]-a[0]).slice(0,nb).map(([,r])=>({titre:r.t,resume:r.n===1?'Très facile.':'Simple.',minutes:r.m,ingredients:r.i.map(([n,x])=>({nom:n,quantite:q(x),rayon:(BASE[fid(n)]||{}).rayon||rayon(n),manquant:!H.has(fid(n))&&!base.test(norm(n))})),etapes:r.e}))}
+
+/* Semaine : une recette différente par repas, d'abord celles qu'on peut faire avec les aliments cochés, en variant viande, poisson et reste */
+const genre=r=>{const a=x=>r.ingredients.some(i=>x.test(norm(i.nom)));return a(VIANDE)?'v':a(POISSON)?'p':'l'};
+function menuSemaine(n,o){let l=proposer({...o,max:99}),avant='',v=0;const pris=[];if(!l.length)return pris;const tout=l.slice();
+  while(pris.length<n){if(!l.length)l=tout.slice();let k=0;
+    if(!o.viande){const bon=r=>{const g=genre(r);return g!==avant&&!(g==='v'&&v>=Math.ceil(n/2))};const j=l.slice(0,Math.max(12,Math.ceil(l.length/2))).findIndex(bon);if(j>=0)k=j}
+    const r=l.splice(k,1)[0];avant=genre(r);if(avant==='v')v++;pris.push(r)}
+  return pris}

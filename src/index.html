@@ -38,6 +38,7 @@ header h1{font-size:clamp(25px,3.4vw,36px);flex:1 1 auto}
 <style>
 main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=plan] #plan,body[data-tab=list] #list,body[data-tab=recettes] #recettes{display:block}
 #openai{width:100%;min-height:84px;border-radius:20px;font:700 clamp(24px,3.4vw,36px)/1.1 Gabarito,Figtree,sans-serif;margin-bottom:14px}
+#opensem{width:100%;min-height:54px;margin-bottom:14px;font-size:18px;background:var(--card)}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;min-height:46px}.head h2{font-size:25px;flex:1 1 240px}
 #days{display:grid;gap:8px}
 .day{display:grid;grid-template-columns:clamp(62px,13vw,112px) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
@@ -49,7 +50,7 @@ main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=p
 @media(min-width:960px){#days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.day{grid-template-columns:minmax(0,1fr);grid-template-rows:64px 1fr 1fr}.day h3{text-align:center;font-size:21px}.slot{min-height:max(150px,calc((100dvh - 372px)/2));font-size:18px;justify-content:flex-start;padding:14px 12px}.slot small{margin-bottom:6px}}
 </style>
 <main>
-<section id="plan" aria-label="Planning"><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div class="head"><h2 id="wk">Semaine</h2>
+<section id="plan" aria-label="Planning"><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><div class="head"><h2 id="wk">Semaine</h2>
 <button class="bare" data-act="week" data-v="0">Cette semaine</button><button data-act="week" data-v="-1" aria-label="Semaine précédente">←</button><button data-act="week" data-v="1" aria-label="Semaine suivante">→</button></div>
 <div id="days"></div></section>
 <style>
@@ -104,6 +105,14 @@ dialog::backdrop{background:#170913b0}
 <p id="aimsg" role="status" hidden></p>
 <label class="chk" id="missw" hidden><input type="checkbox" id="miss" checked>Mettre aussi les ingrédients manquants dans la liste</label>
 <div id="recs" class="db" style="padding:0"></div></div></dialog>
+<dialog id="sdlg" aria-labelledby="st"><div class="dh"><h2 id="st">Repas de la semaine</h2><button data-act="close">Fermer</button></div><div class="db">
+<p>L'appli choisit des recettes différentes, en commençant par celles que vous pouvez faire avec vos aliments cochés (<span class="pn"></span>).</p>
+<div class="two"><label>Quels jours ?<select id="sq"></select></label>
+<label>Quels repas ?<select id="sm"><option value="midi soir">Midi et soir</option><option value="soir">Le soir seulement</option><option value="midi">Le midi seulement</option></select></label></div>
+<p id="scrit"></p>
+<label class="chk"><input type="checkbox" id="srempl">Remplacer aussi les repas déjà prévus</label>
+<label class="chk"><input type="checkbox" id="smiss" checked>Mettre les ingrédients manquants dans la liste de courses</label>
+<button class="go" id="sgo" data-act="genere">Préparer les repas</button><p id="smsg" role="status" hidden></p></div></dialog>
 <dialog id="mdlg" aria-labelledby="mt"><div class="dh"><h2 id="mt"></h2><button data-act="close">Fermer</button></div><div class="db">
 <form id="mform" class="db" style="padding:0"><label>Repas<input id="mname" placeholder="Ex. Gratin de courgettes" autocomplete="off"></label>
 <div class="two" id="mmove"><label>Jour<select id="mday"></select></label><label>Moment<select id="mslot"><option value="midi">Midi</option><option value="soir">Soir</option></select></label></div>
@@ -162,9 +171,10 @@ function drawFoods(){const E=Object.entries(allFoods()),n=E.filter(x=>x[1].on).l
   const B=toBuy();$('sugg').hidden=!B.length;$('sugg').innerHTML=B.length?`<h3>Il n'y en a plus, à racheter ?</h3><div class="fds">${B.map(([id,x])=>`<div class="fd"><button data-act="buy" data-v="${esc(id)}" aria-label="Ajouter ${esc(x.name)} à la liste">+ ${esc(x.name)}</button><button class="bare" data-act="nobuy" data-v="${esc(id)}" aria-label="Ne pas racheter ${esc(x.name)}">✕</button></div>`).join('')}</div>${B.length>1?'<div class="row"><button class="go" data-act="buyall">Tout ajouter à la liste</button></div>':''}`:''}
 
 /*RECETTES*/
+const somme=(a,b)=>{const x=/^([\d,]+)\s*(\D*)$/.exec(a),y=/^([\d,]+)\s*(\D*)$/.exec(b),u=s=>s.trim().replace(/s$/,'');if(!x||!y||u(x[2])!==u(y[2]))return a+' + '+b;const n=+x[1].replace(',','.')+ +y[1].replace(',','.');return(String(Math.round(n*10)/10).replace('.',',')+' '+(x[2].length>y[2].length?x[2]:y[2])).trim()};
 function addItem(name,qty,r){name=String(name).trim().slice(0,120);if(!name)return;qty=String(qty||'').trim();
   const f=Object.entries(items).find(([,x])=>!x.done&&norm(x.name)===norm(name));
-  if(f){if(qty)put('items',f[0],{...f[1],qty:f[1].qty?f[1].qty+' + '+qty:qty});return}
+  if(f){if(qty)put('items',f[0],{...f[1],qty:f[1].qty?somme(f[1].qty,qty):qty});return}
   put('items','i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{name,qty,rayon:R.includes(r)?r:rayon(name),done:false,at:Date.now()+Math.random()})}
 function dayOpts(sel,start=week){return Array.from({length:14},(_,i)=>{const d=plus(start,i),k=iso(d);return`<option value="${k}"${k===sel?' selected':''}>${J[i%7]} ${dl(d,{day:'numeric',month:'long'})}</option>`}).join('')}
 const ingLine=x=>`<li>${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</li>`;
@@ -215,6 +225,23 @@ const A={ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},ta
   unchip:b=>{ings.splice(b.dataset.v,1);chips()},
   fromlist:()=>{const n=Object.values(items).map(x=>x.name);if(!n.length)aimsg('Votre liste de courses est vide.');n.forEach(x=>{if(!ings.some(y=>norm(y)===norm(x)))ings.push(x)});chips()},
   ask,undo:()=>{undo?.();undo=null;try{$('toast').hidePopover()}catch{}},
+  semaine:()=>{const t=new Date(),l=monday(),p=d=>dl(d,{day:'numeric',month:'long'}),x=i=>$(i).value?$(i).selectedOptions[0].textContent.toLowerCase():'';
+    $('sq').innerHTML=`<option value="${iso(t)}">7 jours à partir d'aujourd'hui</option><option value="${iso(plus(t,1))}">7 jours à partir de demain</option><option value="${iso(plus(l,7))}">Semaine du ${p(plus(l,7))} au ${p(plus(l,13))}</option>`;
+    const c=['via','niv','sau','tim'].map(x).filter(Boolean);$('scrit').textContent=`Pour ${+$('ppl').value||2} personnes. `+(c.length?'Vos choix de recettes : '+c.join(' ; ')+'.':'Viande, poisson et légumes sont alternés.')+($('avoid').value.trim()?' À éviter : '+$('avoid').value.trim()+'.':'');
+    $('smsg').hidden=true;$('sdlg').showModal()},
+  genere:()=>{const d0=from($('sq').value),now=new Date(),T=iso(now),L=[];
+    for(let i=0;i<7;i++)for(const s of $('sm').value.split(' ')){const d=iso(plus(d0,i)),id=d+'_'+s;if(d===T&&now.getHours()>=(s==='midi'?14:22))continue;if(meals[id]&&!$('srempl').checked)continue;L.push(id)}
+    const dit=t=>{$('smsg').textContent=t;$('smsg').hidden=false};
+    if(!L.length)return dit('Tous ces repas sont déjà prévus. Cochez « Remplacer » pour en changer.');
+    const ppl=+$('ppl').value||2,fin=iso(plus(d0,6)),prevus=Object.entries(meals).filter(([k])=>k>=$('sq').value&&k<=fin+'_z'&&!L.includes(k)).map(x=>x[1].title);
+    const M=menuSemaine(L.length,{have:foodNames(true),ppl,tim:$('tim').value,avoid:$('avoid').value,niv:$('niv').value,sauce:$('sau').value,viande:$('via').value,deja:prevus});
+    if(!M.length)return dit('Aucune recette ne correspond à vos choix. Changez-les dans « Que faire à manger ».');
+    const am={...meals},ai={...items};
+    L.forEach((id,i)=>{const r=M[i];put('meals',id,{title:r.titre,resume:r.resume,ingredients:r.ingredients,etapes:r.etapes,minutes:r.minutes,ppl});
+      if($('smiss').checked)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon))});
+    const mi=Object.keys(items).filter(k=>items[k]!==ai[k]).map(k=>[k,items[k]]),mm=L.map(k=>[k,meals[k]]);
+    week=plus(d0,-((d0.getDay()+6)%7));tab('plan');$('sdlg').close();draw();
+    toast(L.length>1?L.length+' repas ajoutés au planning':'1 repas ajouté au planning',()=>{mm.forEach(([k,v])=>{if(meals[k]?.title===v.title)put('meals',k,am[k]||null)});mi.forEach(([k,v])=>{if(items[k]&&items[k].qty===v.qty&&!items[k].done)put('items',k,ai[k]||null)})})},
   garder:b=>{garder(recs[b.dataset.v]);b.textContent='Enregistrée ✓'},
   gardermeal:b=>{const m=meals[cur];garder({...m,titre:m.title});b.textContent='Enregistrée ✓'},
   oublier:b=>{const id=b.dataset.v,x=recipes[id];put('recipes',id,null);toast('Recette retirée',()=>put('recipes',id,x))},
