@@ -140,13 +140,13 @@ dialog::backdrop{background:#170913b0}
 #pnum{font:700 22px Gabarito,Figtree,sans-serif;color:var(--red)}#ptxt{font-size:clamp(25px,4.2vw,42px);line-height:1.3;font-weight:600;overflow-wrap:anywhere}
 #ping{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 20px}#ping label{display:flex;align-items:center;gap:12px;min-height:50px;font-size:21px;font-weight:400}
 #padu{background:var(--tint);border-radius:14px;padding:12px 16px;font-size:18px;font-weight:600}
-#pvoix,#pnav{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 12px;flex:none}#pvoix button{flex:1 1 200px}#pvoix button[aria-pressed=true]{background:var(--bg);outline:2px solid var(--red)}#pvmsg{padding:0 20px 10px;color:var(--soft);flex:none}
+#pvoix,#pnav{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 12px;flex:none}#pvoix button{flex:1 1 200px}#pvoix button[aria-pressed=true]{background:var(--bg);outline:2px solid var(--red)}
 #pnav button{flex:1;min-height:74px;font-size:24px;border-radius:18px}#pnav .go{flex:2}
 @media(max-width:560px){#pnav button{min-height:64px;font-size:18px;padding:8px}}
 </style>
 <dialog id="pdlg" aria-labelledby="pt"><div class="dh"><h2 id="pt"></h2><button data-act="close">Fermer</button></div><div id="pbar"><i></i></div>
 <div id="pzone"><p id="pnum"></p><p id="ptxt" aria-live="polite"></p><ul id="ping"></ul><p id="padu">Fais cette étape avec un adulte.</p></div>
-<div id="pvoix"><button id="plire" data-act="plire" aria-pressed="false">Lire à voix haute</button><button id="pmic" data-act="pmic" aria-pressed="false">Avancer en disant « suivant »</button></div><p id="pvmsg" role="status" hidden></p>
+<div id="pvoix"><button id="plire" data-act="plire" aria-pressed="false">Lire à voix haute</button></div>
 <div id="pnav"><button id="pprec" data-act="pprec">Précédent</button><button class="go" id="psuiv" data-act="psuiv">Suivant</button></div></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button data-act="undo">Annuler</button></div>
 <script>
@@ -248,33 +248,25 @@ function place(id,r,ppl,liste){put('meals',id,{title:r.titre,resume:r.resume,ing
 function lot(f){const am={...meals},ai={...items};f();const mm=Object.keys(meals).filter(k=>meals[k]!==am[k]).map(k=>[k,meals[k]]),mi=Object.keys(items).filter(k=>items[k]!==ai[k]).map(k=>[k,items[k]]);
   return()=>{mm.forEach(([k,v])=>{if(meals[k]?.title===v.title)put('meals',k,am[k]||null)});mi.forEach(([k,v])=>{if(items[k]&&items[k].qty===v.qty&&!items[k].done)put('items',k,ai[k]||null)})}}
 /* Pas à pas : les ingrédients, puis une étape par écran */
-let P=null,micro=null,micOn=false,veille=null;const posP={};
+let P=null,veille=null;const posP={};
 const DANGER=/cui(re|t|sson)|\bfour\b|enfourn|poêle|cocotte|casserole|dor(er|é)|grill|gratin|bouill|mijot|chauff|fondre|fondu|revenir|réserver|caram|coup(er|é)|éminc|hach(er|é)|épluch|mixer|rondelle|tronçon|évider|creuser/i;
 const paroles=()=>P.i===0?'On prépare les ingrédients. '+P.r.ingredients.map(x=>x.nom+(x.quantite?', '+x.quantite:'')).join('. '):P.i>P.r.etapes.length?"C'est prêt. Bon appétit !":'Étape '+P.i+'. '+P.r.etapes[P.i-1];
-const pmsg=t=>{$('pvmsg').textContent=t||'';$('pvmsg').hidden=!t};
 function parler(){if(!window.speechSynthesis)return;speechSynthesis.cancel();if(!P||$('plire').getAttribute('aria-pressed')!=='true')return;
   const u=new SpeechSynthesisUtterance(paroles().replace(/c\. à s\./g,'cuillères à soupe').replace(/(\d) g\b/g,'$1 grammes').replace(/(\d) cl\b/g,'$1 centilitres')),v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));u.lang='fr-FR';if(v)u.voice=v;u.rate=.92;
-  u.onend=u.onerror=()=>{if(micOn)ecouter()};if(micro){try{micro.abort()}catch{}}speechSynthesis.speak(u)}
-let attente;
-function ecouter(){clearTimeout(attente);if(!micOn||micro||!P||document.hidden)return;if(window.speechSynthesis?.speaking){attente=setTimeout(ecouter,400);return}const C=window.SpeechRecognition||window.webkitSpeechRecognition,m=micro=new C();m.lang='fr-FR';m.continuous=false;m.interimResults=false;m.maxAlternatives=3;
-  m.onresult=e=>{const t=norm([...e.results[e.results.length-1]].map(x=>x.transcript).join(' '));if(/suivant|apres|continue/.test(t))pas(1);else if(/precedent|retour|arriere/.test(t))pas(-1);else if(/repet|relis|redi/.test(t)){$('plire').setAttribute('aria-pressed','true');parler()}};
-  m.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){coupeMic();pmsg("Le micro n'est pas autorisé. Utilisez le bouton « Suivant ».")}else if(e.error==='network'){coupeMic();pmsg("L'écoute a besoin d'Internet. Utilisez le bouton « Suivant ».")}};
-  m.onend=()=>{if(micro===m)micro=null;if(micOn)setTimeout(ecouter,350)};try{m.start()}catch{micro=null;coupeMic()}}
-function coupeMic(){micOn=false;$('pmic').setAttribute('aria-pressed','false');pmsg('');try{micro?.abort()}catch{}micro=null}
+  speechSynthesis.speak(u)}
 function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fin?0:i;$('pt').textContent=P.r.titre;$('pbar').firstElementChild.style.width=Math.round(i/(n+1)*100)+'%';
   $('pnum').textContent=fin?'':i?`Étape ${i} sur ${n}`:'Pour commencer';$('ptxt').textContent=fin?"C'est prêt, bon appétit !":i?P.r.etapes[i-1]:'Sors tous les ingrédients.'+(P.r.ppl?' C\'est pour '+P.r.ppl+(P.r.ppl>1?' personnes.':' personne.'):'');
   $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</label></li>`).join('');
   $('padu').hidden=!i||fin||!DANGER.test(P.r.etapes[i-1]);$('pprec').disabled=!i;$('psuiv').textContent=fin?'Terminer':i===n?"J'ai fini":i?'Suivant':'Commencer';$('pzone').scrollTop=0;parler()}
 function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){$('pdlg').close();return}P.i=Math.max(0,P.i+d);dessinePas()}
 async function eveil(){try{if(P&&!document.hidden)veille=await navigator.wakeLock?.request('screen');if(!P)veille?.release()}catch{}}
-$('pdlg').addEventListener('close',()=>{P=null;coupeMic();window.speechSynthesis?.cancel();try{veille?.release()}catch{}veille=null});
-document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden){window.speechSynthesis?.cancel();try{micro?.abort()}catch{}}else{eveil();ecouter()}});
-$('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(window.SpeechRecognition||window.webkitSpeechRecognition);
+$('pdlg').addEventListener('close',()=>{P=null;window.speechSynthesis?.cancel();try{veille?.release()}catch{}veille=null});
+document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden)window.speechSynthesis?.cancel();else eveil()});
+$('plire').hidden=!window.speechSynthesis;
 try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
-const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;pmsg('');$('pdlg').showModal();dessinePas();eveil()},
+const A={pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:m.etapes},i:0};const k=posP[m.titre]||0;P.i=k<=m.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil()},
   psuiv:()=>pas(1),pprec:()=>pas(-1),
-  plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler();if(!on)ecouter()},
-  pmic:()=>{if(micOn)return coupeMic();micOn=true;$('pmic').setAttribute('aria-pressed','true');pmsg('Dites « suivant », « précédent » ou « répète ».');ecouter()},
+  plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
   ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),
   week:b=>{week=+b.dataset.v?plus(week,7*b.dataset.v):monday();draw()},
   slot:b=>openSlot(b.dataset.v),aislot:()=>{$('mdlg').close();openAI(cur)},
