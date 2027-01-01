@@ -48,17 +48,53 @@ Salade de chèvre chaud|1|0|15|Salade:1;Fromage de chèvre:1;Pain:4 tranches;Tom
 Tortillas au poulet|1|0|25|Tortillas:4;Poulet:250 g;Poivrons:1;Oignons:1;Salade:0.5|Cuire le poulet en lanières à cœur à la poêle avec le poivron et l'oignon./Réchauffer les tortillas./Garnir avec la salade et rouler.
 Tortillas aux haricots rouges|1|0|20|Tortillas:4;Haricots rouges:1 boîte;Tomates:2;Avocat:1;Fromage râpé:60 g|Réchauffer les haricots égouttés avec un peu de tomate./Garnir les tortillas de haricots, tomate, avocat et fromage./Rouler et dorer 2 minutes à la poêle.
 Curry de pois chiches|1|1|30|Pois chiches:1 boîte;Lait de coco:20 cl;Curry:1 c. à s.;Oignons:1;Riz:150 g|Cuire le riz./Faire revenir l'oignon avec le curry./Ajouter les pois chiches et le lait de coco, mijoter 15 minutes./Servir avec le riz.
-Tarte chèvre et courgettes|2|0|50|Pâte feuilletée:1;Courgettes:2;Fromage de chèvre:1;Œufs:2;Crème fraîche:15 cl|Chauffer le four à 190 °C et étaler la pâte./Cuire les courgettes en rondelles 8 minutes à la poêle./Battre les œufs avec la crème./Garnir la pâte avec courgettes, chèvre et mélange, cuire 30 minutes.`
+Tarte chèvre et courgettes|2|0|50|Pâte feuilletée:1;Courgettes:2;Fromage de chèvre:1;Œufs:2;Crème fraîche:15 cl|Chauffer le four à 190 °C et étaler la pâte./Cuire les courgettes en rondelles 8 minutes à la poêle./Battre les œufs avec la crème./Garnir la pâte avec courgettes, chèvre et mélange, cuire 30 minutes.
+Pâtes à la sauce tomate|1|1|15|Pâtes:200 g;Sauce tomate:250 g|Cuire les pâtes dans l'eau salée./Chauffer la sauce tomate./Mélanger et servir.
+Pâtes au beurre et au fromage|1|0|15|Pâtes:200 g;Beurre:30 g;Fromage râpé:60 g|Cuire les pâtes dans l'eau salée./Les égoutter et ajouter le beurre./Servir avec le fromage râpé.
+Pâtes à la crème et aux lardons|1|1|20|Pâtes:200 g;Crème fraîche:15 cl;Lardons:120 g|Cuire les pâtes dans l'eau salée./Faire dorer les lardons./Ajouter la crème, chauffer, et mélanger avec les pâtes.
+Pâtes au bœuf haché|1|0|20|Pâtes:200 g;Bœuf haché:250 g;Oignons:1|Cuire les pâtes dans l'eau salée./Faire revenir l'oignon et cuire le bœuf à cœur./Mélanger, saler et poivrer.
+Pâtes au poulet et à la crème|1|1|25|Pâtes:200 g;Poulet:250 g;Crème fraîche:15 cl|Cuire les pâtes dans l'eau salée./Cuire le poulet en morceaux à la poêle, à cœur./Ajouter la crème, chauffer, et servir avec les pâtes.
+Pâtes aux courgettes|1|0|20|Pâtes:200 g;Courgettes:2;Fromage râpé:50 g|Cuire les pâtes dans l'eau salée./Faire dorer les courgettes en rondelles à l'huile./Mélanger avec le fromage.
+Pâtes aux saucisses|1|0|25|Pâtes:200 g;Saucisses:4|Cuire les saucisses à cœur à la poêle, puis les couper./Cuire les pâtes dans l'eau salée./Mélanger et servir.
+Riz au thon|1|0|20|Riz:150 g;Thon en boîte:1;Tomates:2|Cuire le riz./Couper les tomates et égoutter le thon./Mélanger avec de l'huile, du sel et du poivre.
+Riz au poulet|1|0|30|Riz:150 g;Poulet:300 g;Oignons:1|Cuire le riz./Faire revenir l'oignon et le poulet en morceaux, jusqu'à ce que le poulet soit cuit à cœur./Mélanger et servir.
+Riz à la tomate et œufs au plat|1|1|25|Riz:150 g;Sauce tomate:200 g;Œufs:4|Cuire le riz./Chauffer la sauce tomate et la mélanger au riz./Cuire les œufs à la poêle et les poser dessus.
+Riz aux légumes|1|0|30|Riz:150 g;Carottes:2;Courgettes:1;Oignons:1|Cuire le riz./Faire revenir les légumes en petits dés 12 minutes à l'huile./Mélanger et servir.
+Saumon et riz|1|0|20|Saumon:2 pavés;Riz:150 g|Cuire le riz./Cuire le saumon à la poêle jusqu'à ce qu'il s'émiette./Servir avec un filet d'huile.
+Poisson et pommes de terre|1|0|30|Poisson blanc:2 filets;Pommes de terre:400 g|Cuire les pommes de terre 20 minutes à l'eau./Cuire le poisson à la poêle jusqu'à ce qu'il s'émiette./Servir avec de l'huile, du sel et du poivre.
+Omelette au fromage|1|0|10|Œufs:5;Fromage râpé:60 g|Battre les œufs avec du sel et du poivre./Verser dans une poêle chaude huilée./Ajouter le fromage et cuire jusqu'à ce que l'omelette soit prise.
+Omelette au jambon|1|0|10|Œufs:5;Jambon:2 tranches|Battre les œufs, saler, poivrer./Ajouter le jambon en morceaux./Cuire à la poêle jusqu'à ce que l'omelette soit prise.
+Omelette aux oignons et à la tomate|1|0|20|Œufs:5;Oignons:1;Tomates:2|Faire fondre l'oignon et la tomate à la poêle./Verser les œufs battus, saler, poivrer./Cuire jusqu'à ce que l'omelette soit prise.
+Œufs au plat et pommes de terre sautées|1|0|30|Œufs:4;Pommes de terre:400 g|Couper les pommes de terre en petits dés et les dorer 20 minutes à la poêle./Cuire les œufs dans la même poêle./Saler, poivrer et servir.
+Jambon purée|1|0|30|Jambon:2 tranches;Pommes de terre:500 g;Lait:10 cl;Beurre:20 g|Cuire les pommes de terre 20 minutes à l'eau./Les écraser avec le lait et le beurre./Servir avec le jambon.
+Pommes de terre au four et fromage|1|0|60|Pommes de terre:500 g;Fromage râpé:80 g|Chauffer le four à 200 °C./Cuire les pommes de terre entières 45 minutes./Les ouvrir, ajouter le fromage et remettre 5 minutes.
+Gratin de pommes de terre aux lardons|1|1|50|Pommes de terre:500 g;Lardons:150 g;Crème fraîche:20 cl|Cuire les pommes de terre en rondelles 15 minutes à l'eau./Faire dorer les lardons./Mettre dans un plat avec la crème et cuire 20 minutes à 200 °C.
+Steaks et haricots verts|1|0|20|Steaks:2;Haricots verts:300 g|Cuire les haricots verts à l'eau salée./Cuire les steaks à la poêle. Pour des steaks hachés, cuire à cœur./Servir ensemble.
+Steaks et purée|1|0|35|Steaks:2;Pommes de terre:500 g;Lait:10 cl|Cuire les pommes de terre 20 minutes à l'eau./Les écraser avec le lait./Cuire les steaks à la poêle et servir. Pour des steaks hachés, cuire à cœur.
+Poulet et haricots verts|1|0|25|Poulet:300 g;Haricots verts:300 g|Cuire les haricots verts à l'eau salée./Cuire le poulet à la poêle, à cœur./Servir ensemble.
+Poulet et carottes|1|0|40|Poulet:300 g;Carottes:4;Oignons:1|Faire dorer le poulet avec l'oignon./Ajouter les carottes en rondelles et un verre d'eau./Couvrir et cuire 25 minutes, jusqu'à ce que le poulet soit cuit à cœur.
+Dinde à la crème et riz|1|1|25|Dinde:2 escalopes;Crème fraîche:15 cl;Riz:150 g|Cuire le riz./Cuire la dinde en morceaux à cœur à la poêle./Ajouter la crème, chauffer et servir.
+Lentilles aux carottes|1|0|35|Lentilles:180 g;Carottes:3;Oignons:1|Faire revenir l'oignon et les carottes./Ajouter les lentilles et trois fois leur volume d'eau./Cuire 25 minutes et saler à la fin.
+Lentilles aux lardons|1|0|35|Lentilles:180 g;Lardons:150 g;Oignons:1|Faire dorer les lardons avec l'oignon./Ajouter les lentilles et trois fois leur volume d'eau./Cuire 25 minutes.
+Semoule aux légumes|1|0|30|Semoule:160 g;Courgettes:1;Carottes:2;Pois chiches:1 boîte|Faire revenir les légumes en dés./Ajouter les pois chiches et un verre d'eau, cuire 15 minutes./Préparer la semoule à l'eau bouillante et servir.
+Tomates mozzarella et pain|1|0|10|Tomates:4;Mozzarella:1;Pain:4 tranches|Couper les tomates et la mozzarella en tranches./Arroser d'huile, saler, poivrer./Servir avec le pain.
+Salade et œufs durs|1|0|15|Salade:1;Œufs:4;Tomates:2|Cuire les œufs 10 minutes à l'eau bouillante et les refroidir./Préparer la salade et les tomates./Ajouter les œufs et assaisonner.
+Soupe poireaux et pommes de terre|1|0|35|Poireaux:3;Pommes de terre:400 g|Couper les légumes en morceaux./Couvrir d'eau salée et cuire 25 minutes./Mixer et poivrer.
+Soupe de carottes|1|0|30|Carottes:6;Oignons:1|Couper les légumes en morceaux./Couvrir d'eau salée et cuire 25 minutes./Mixer et poivrer.
+Haricots verts aux lardons|1|0|25|Haricots verts:400 g;Lardons:150 g|Cuire les haricots verts à l'eau salée./Faire dorer les lardons./Mélanger et servir.
+Épinards à la crème et œufs|1|1|20|Épinards:500 g;Crème fraîche:10 cl;Œufs:4|Faire tomber les épinards à la poêle./Ajouter la crème et saler./Cuire les œufs au plat et les poser dessus.
+Porc et riz|1|0|30|Porc:2 côtes;Riz:150 g|Cuire le riz./Cuire le porc 6 à 7 minutes par face, à cœur./Servir ensemble.
+Crevettes et pâtes|1|1|20|Crevettes:250 g;Pâtes:200 g;Crème fraîche:15 cl|Cuire les pâtes dans l'eau salée./Cuire les crevettes à la poêle jusqu'à ce qu'elles soient opaques./Ajouter la crème et mélanger.`
 .split('\n').map(l=>{const[t,n,s,m,i,e]=l.split('|');return{t,n:+n,s:+s,m:+m,i:i.split(';').map(x=>x.split(':')),e:e.split('/')}});
 /* Familles d'aliments à éviter : mot saisi -> ingrédients concernés */
 const EVITER=[[/porc/,/porc|jambon|lardon|saucisse/],[/viande|vegetar/,/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon|bouillon/],[/vegan|vegetal/,/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon|bouillon|saumon|poisson|thon|crevette|oeuf|lait$|beurre|creme|from|mozza|parmesan|feta|pate/],[/lait|lactose|laitier/,/^lait$|beurre|creme|yaourt|fromage|mozza|parmesan|feta|pate (feuill|bris)|puree|pain|jambon|saucisse|bouillon/],[/gluten|\bble\b/,/^pates$|semoule|farine|pain|tortilla|pate (feuill|bris)|pane|saucisse|merguez|bouillon|frites/],[/oeuf/,/oeuf|^pates$|pane|pate (feuill|bris)/],[/poisson/,/poisson|saumon|thon/],[/crustace|fruits? de mer/,/crevette/],[/arachide|cacahu|noix|fruits? a coque|noisette|amande/,/chocolat|curry|pate (feuill|bris)|pain/],[/moutarde/,/moutarde|bouillon|curry|saucisse|merguez/],[/celeri/,/bouillon|sauce tomate|curry|saucisse/],[/soja/,/pain|pate (feuill|bris)|pane|bouillon|saucisse|merguez|tortilla|thon en boite/],[/fromage/,/fromage|mozza|parmesan|feta/],[/boeuf/,/boeuf|steak|merguez|bouillon/]];
 const VIANDE=/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon/,POISSON=/saumon|poisson|thon|crevette/,contient=(r,x)=>r.i.some(([n])=>x.test(norm(n)));
-function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja,max:nb=4}){
+function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja,max:nb=4,strict}){
   const H=new Set(have.map(fid)),base=/^(huile|sel|poivre|eau)\b/,stop=/^(de|du|des|les|la|le|et|ou|aux?|pas|sans|rien|allergie|allergique)$/;
   const mots=norm(avoid).split(/[,;.\/\n]| et | ou /).map(s=>s.split(/\s+/).filter(w=>w&&!stop.test(w)).join(' ')).filter(Boolean);
   const mauvais=r=>mots.some(m=>{const g=EVITER.filter(x=>x[0].test(m)).map(x=>x[1]),k=fid(m),t=norm(r.t);return r.i.some(([n])=>g.some(x=>x.test(norm(n)))||(k.length>2&&fid(n).includes(k)))||(k.length>2&&fid(t).includes(k))});
   const max=+(/\d+/.exec(tim)||[999])[0];
-  const ok=LIVRE.filter(r=>r.m<=max&&(!niv||r.n===(niv==='simple'?2:1))&&(!sauce||r.s===(sauce==='en sauce'?1:0))&&(!viande||(viande==='viande'?contient(r,VIANDE):viande==='poisson'?contient(r,POISSON):!contient(r,VIANDE)&&(viande==='sans'||!contient(r,POISSON))))&&!mauvais(r));
+  const ok=LIVRE.filter(r=>r.m<=max&&(!niv||r.n===(niv==='simple'?2:1))&&(!sauce||r.s===(sauce==='en sauce'?1:0))&&(!viande||(viande==='viande'?contient(r,VIANDE):viande==='poisson'?contient(r,POISSON):!contient(r,VIANDE)&&(viande==='sans'||!contient(r,POISSON))))&&!mauvais(r)&&(!strict||r.i.every(([n])=>H.has(fid(n))||base.test(norm(n)))));
   let l=ok.filter(r=>!deja.includes(r.t));if(l.length<Math.min(nb,ok.length))l=ok;
   const note=r=>{const q=r.i.filter(x=>!base.test(norm(x[0])));return q.filter(x=>H.has(fid(x[0]))).length/q.length+Math.random()*(H.size?.12:1)};
   const q=s=>{const m=/^([\d.]+)\s*(.*)$/.exec(s||'');if(!m)return s||'';let n=m[1]*ppl/2,u=m[2];n=/^(g|cl)$/.test(u)?(u==='g'?Math.round(n/10)*10:Math.ceil(n)):Math.ceil(n*2)/2;if(!u||/tranche|gousse|boîte|cuisse|escalope|filet|pavé|côte|pain/.test(u))n=n<1?n:Math.ceil(n);if(n>1&&/^(gousse|boîte)$/.test(u))u+='s';return(String(n).replace('.',',')+' '+u).trim()};
@@ -66,8 +102,8 @@ function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja,max:nb=4}){
 
 /* Semaine : une recette différente par repas, d'abord celles qu'on peut faire avec les aliments cochés, en variant viande, poisson et reste */
 const genre=r=>{const a=x=>r.ingredients.some(i=>x.test(norm(i.nom)));return a(VIANDE)?'v':a(POISSON)?'p':'l'};
-function menuSemaine(n,o){let l=proposer({...o,max:99}),avant='',v=0;const pris=[];if(!l.length)return pris;const tout=l.slice();
-  while(pris.length<n){if(!l.length)l=tout.slice();let k=0;
+function menuSemaine(n,o){const tout=proposer({...o,deja:[],max:999});let l=tout.filter(r=>!o.deja.includes(r.titre)),avant='',v=0;const pris=[];if(!tout.length)return pris;
+  while(pris.length<n){if(!l.length){if(o.strict)break;l=tout.slice()}let k=0;
     if(!o.viande){const bon=r=>{const g=genre(r);return g!==avant&&!(g==='v'&&v>=Math.ceil(n/2))};const j=l.slice(0,Math.max(12,Math.ceil(l.length/2))).findIndex(bon);if(j>=0)k=j}
     const r=l.splice(k,1)[0];avant=genre(r);if(avant==='v')v++;pris.push(r)}
   return pris}
