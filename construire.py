@@ -7,7 +7,7 @@ for marque, f in (('/*DONNEES*/', 'donnees.js'), ('/*RECETTES*/', 'recettes.js')
     assert page.count(marque) == 1, marque
     page = page.replace(marque, lire(f))
 open('index.html', 'w', encoding='utf8').write(page)
-json.dump({'name': 'Courses et repas', 'short_name': 'Courses', 'lang': 'fr', 'start_url': './', 'scope': './', 'display': 'standalone',
+json.dump({'name': 'Courses et repas', 'short_name': 'Courses et repas', 'lang': 'fr', 'start_url': './', 'scope': './', 'display': 'standalone',
            'background_color': '#ffd84d', 'theme_color': '#4a1740',
            'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p} for s in (192, 512) for p in ('any', 'maskable')]},
           open('manifest.webmanifest', 'w', encoding='utf8'), ensure_ascii=False)
