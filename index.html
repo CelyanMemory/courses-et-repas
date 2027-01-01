@@ -28,15 +28,16 @@ label{font-weight:600;display:block}p{margin:0}
 header{background:var(--top);color:#fff3d1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(16px,2.5vw)}
 header h1{font-size:clamp(25px,3.4vw,36px);flex:1 1 auto}
 #tabs{display:flex;gap:8px}#tabs button{background:#ffffff22;color:#fff3d1;min-width:130px}#tabs button[aria-pressed=true]{background:#ffd84d;color:#31102b}#note{padding:10px max(16px,2.5vw);background:var(--tint);font-weight:600}
-@media(max-width:560px){#tabs{width:100%}#tabs button{flex:1 1 auto;min-width:0;padding:8px 10px}}
+@media(max-width:560px){#tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}#tabs button{min-width:0;padding:8px 10px}}
 </style>
 <header><h1>Courses et repas</h1>
-<div id="tabs"><button data-act="tab" data-v="plan" aria-pressed="true">Planning</button><button data-act="tab" data-v="list" aria-pressed="false">Courses</button><button data-act="tab" data-v="recettes" aria-pressed="false">Mes recettes</button></div>
+<div id="tabs"><button data-act="tab" data-v="plan" aria-pressed="true">Planning</button><button data-act="tab" data-v="list" aria-pressed="false">Courses</button><button data-act="tab" data-v="recettes" aria-pressed="false">Mes recettes</button><button data-act="tab" data-v="aliments" aria-pressed="false">Mes aliments</button></div>
 </header>
 <p id="note" role="status" hidden></p>
 <p id="hors" role="status" style="padding:10px max(16px,2.5vw);background:var(--tint);font-weight:600" hidden></p>
 <style>
-main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=plan] #plan,body[data-tab=list] #list,body[data-tab=recettes] #recettes{display:block}
+main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=plan] #plan,body[data-tab=list] #list,body[data-tab=recettes] #recettes,body[data-tab=aliments] #aliments{display:block}
+#aliments{max-width:1100px;margin:auto;background:var(--card);border-radius:20px;padding:18px}#aliments>p{color:var(--soft)}
 #openai{width:100%;min-height:84px;border-radius:20px;font:700 clamp(24px,3.4vw,36px)/1.1 Gabarito,Figtree,sans-serif;margin-bottom:14px}
 #duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:14px}#duo button{min-height:54px;font-size:18px;background:var(--card)}
 #sgos{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;display:grid;gap:10px}#sgos button{min-height:56px;font-size:18px}#sgos small{display:block;font-weight:400;font-size:14px}#smsg{font-weight:600;background:var(--tint);border-radius:12px;padding:10px 14px}
@@ -78,6 +79,8 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red);ma
 <section id="recettes" aria-label="Mes recettes"><div class="head"><h2>Mes recettes</h2><span id="scount"></span></div>
 <label class="chk" id="miss2w" hidden><input type="checkbox" id="miss2" checked>Mettre aussi les ingrédients manquants dans la liste</label>
 <div id="saved"></div></section>
+<section id="aliments" aria-label="Mes aliments"><div class="head"><h2>Mes aliments</h2><span class="pn"></span></div><p>Cochez ce que vous avez à la maison, décochez quand il n'y en a plus. Quand vous cochez un de ces aliments dans la liste de courses, il se coche ici tout seul.</p>
+<form class="addf"><label for="ing4">Ajouter un autre aliment</label><div class="put"><input id="ing4" placeholder="Ex. pois cassés, boudin" autocomplete="off" enterkeyhint="done"><button class="go">Ajouter</button></div></form><div class="pan"></div></section>
 </main>
 <style>
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:auto}
@@ -101,11 +104,12 @@ dialog::backdrop{background:#170913b0}
 <div id="chips"></div><div><button data-act="fromlist">Reprendre ma liste de courses</button></div>
 <div class="two"><label>Personnes<input id="ppl" type="number" min="1" max="20" value="2" inputmode="numeric"></label>
 <label>Temps<select id="tim"><option value="">Peu importe</option><option>20 minutes maximum</option><option>40 minutes maximum</option></select></label>
-<label>Viande ou poisson<select id="via"><option value="">Peu importe</option><option value="viande">Avec viande</option><option value="poisson">Avec poisson</option><option value="sans">Sans viande (poisson possible)</option><option value="rien">Ni viande ni poisson</option></select></label>
+<label>Viande ou poisson<select id="via"><option value="">Peu importe</option><option value="viande">Avec viande</option><option value="poisson">Avec poisson</option><option value="sans">Sans viande (poisson possible)</option><option value="rien">Ni viande ni poisson</option><optgroup label="Viande précise"><option value="x:boeuf-hache">Bœuf haché</option><option value="x:steak-hache">Steaks hachés</option><option value="x:steak">Steaks (pièce à griller)</option><option value="x:boeuf-a-mijoter">Bœuf à mijoter</option><option value="x:poulet">Poulet</option><option value="x:dinde">Dinde</option><option value="x:porc">Porc</option><option value="x:saucisse">Saucisses</option><option value="x:merguez">Merguez</option><option value="x:jambon">Jambon</option><option value="x:lardon">Lardons</option></optgroup></select></label>
 <label>Aliments<select id="stk"><option value="">Avec des achats possibles</option><option value="oui">Uniquement ce que j'ai</option></select></label>
 <label>Difficulté<select id="niv"><option value="">Peu importe</option><option value="tres facile">Très facile, presque rien à faire</option><option value="simple">Simple, un peu de cuisine</option></select></label>
 <label>Sauce<select id="sau"><option value="">Peu importe</option><option value="en sauce">En sauce</option><option value="sans sauce">Sans sauce</option></select></label>
 <label>À éviter<input id="avoid" placeholder="Allergies, aliments non aimés" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" id="lib">Idées avec des produits que je n'ai pas forcément</label>
 <button class="go" id="ask" data-act="ask">Proposer des recettes</button>
 <p id="aimsg" role="status" hidden></p>
 <label class="chk" id="missw" hidden><input type="checkbox" id="miss" checked>Mettre aussi les ingrédients manquants dans la liste</label>
@@ -123,8 +127,9 @@ dialog::backdrop{background:#170913b0}
 <dialog id="mdlg" aria-labelledby="mt"><div class="dh"><h2 id="mt"></h2><button data-act="close">Fermer</button></div><div class="db">
 <form id="mform" class="db" style="padding:0"><label>Repas<input id="mname" placeholder="Ex. Gratin de courgettes" autocomplete="off"></label>
 <div class="two" id="mmove"><label>Jour<select id="mday"></select></label><label>Moment<select id="mslot"><option value="midi">Midi</option><option value="soir">Soir</option></select></label></div>
+<label class="chk"><input type="checkbox" id="lib2">Idées avec des produits que je n'ai pas forcément</label>
 <div class="put"><button class="go">Enregistrer</button><button type="button" id="mai" data-act="aislot">Trouver une idée de recette</button><button type="button" id="mdel" data-act="delmeal">Supprimer</button></div></form>
-<div id="mchg"><b>Changer ce repas</b><div class="put"><button data-act="changer" data-v="sans">Sans viande</button><button data-act="changer" data-v="viande">Avec viande</button><button data-act="changer" data-v="">Une autre recette</button></div></div><div id="mbody"></div>
+<div id="mchg" class="rec"><h3>Changer ce repas</h3><div id="mhache" class="put"></div><div class="two"><label>Viande ou poisson<select id="cvia"></select></label><label>Sauce<select id="csau"><option value="">Peu importe</option><option value="en sauce">En sauce</option><option value="sans sauce">Sans sauce</option></select></label></div><div class="put"><button data-act="changer" data-v="sans">Sans viande</button><button data-act="changer" data-v="viande">Avec viande</button><button class="go" data-act="changer" data-v="">Une autre recette</button></div></div><div id="mbody"></div>
 <details class="pd" id="mpd"><summary>Nos aliments : <span class="pn"></span></summary><p>Cochez ce que vous avez à la maison. Ça reste coché pour les prochains repas ; décochez quand il n'y en a plus.</p>
 <form class="addf"><label for="ing2">Ajouter un autre aliment</label><div class="put"><input id="ing2" placeholder="Ex. pois cassés, boudin" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></div></form><div class="pan"></div></details></div></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button data-act="undo">Annuler</button></div>
@@ -166,7 +171,7 @@ window.__db=db;window.__ouvert=!!cle;
 if(cle){synchro();setInterval(()=>{if(!document.hidden)synchro()},5000);addEventListener('online',synchro);document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchro()})}
 else ferme("Cette appli est privée. Ouvrez-la avec le lien que vous avez reçu.");
 // Mise à jour toute seule : si une nouvelle version est en ligne, la page se recharge dès que personne n'est en train de s'en servir
-const VERSION='e066fc4440';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
+const VERSION='72f336fc38';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
 const libre=()=>!document.querySelector('dialog[open]')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&Date.now()-touche>8000&&!Object.keys(E.p).length;
 const maj=()=>{if(!neuve||!libre())return;try{if(sessionStorage.getItem('courses-maj')===neuve)return;sessionStorage.setItem('courses-maj',neuve)}catch{return}location.reload()};
 const voir=async()=>{if(document.hidden)return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'}),t=r.ok?(await r.text()).trim():'';neuve=/^[0-9a-f]{10}$/.test(t)&&t!==VERSION?t:null}catch{}maj()};
@@ -209,7 +214,7 @@ function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[
 
 /* Nos aliments : une fiche par aliment touché ; on = vrai (on en a), faux (il n'y en a plus, à racheter), null (rien de noté) */
 const fid=s=>norm(s).replace(/^\d+\s*/,'').split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,''):w).join('-').slice(0,60);
-const CAT={'Fruits et légumes':'Tomates,Salade,Carottes,Courgettes,Aubergines,Poivrons,Oignons,Ail,Échalotes,Pommes de terre,Champignons,Haricots verts,Épinards,Brocoli,Chou-fleur,Poireaux,Courge,Concombre,Avocat,Citrons,Pommes,Bananes','Viande et poisson':'Poulet,Bœuf haché,Steaks,Porc,Dinde,Saucisses,Merguez,Jambon,Lardons,Saumon,Poisson blanc,Crevettes','Frais':'Œufs,Lait,Beurre,Crème fraîche,Yaourts,Fromage râpé,Mozzarella,Parmesan,Fromage de chèvre,Feta,Pâte feuilletée,Pâte brisée','Boulangerie':'Pain,Pain de mie,Tortillas','Épicerie':'Pâtes,Riz,Semoule,Lentilles,Pois chiches,Haricots rouges,Quinoa,Farine,Sucre,Huile d’olive,Vinaigre,Moutarde,Sauce tomate,Tomates pelées,Thon en boîte,Maïs,Olives,Lait de coco,Bouillon cube,Herbes de Provence,Curry,Chocolat','Surgelés':'Légumes surgelés,Frites surgelées,Poisson pané surgelé'};
+const CAT={'Fruits et légumes':'Tomates,Salade,Carottes,Courgettes,Aubergines,Poivrons,Oignons,Ail,Échalotes,Pommes de terre,Champignons,Haricots verts,Épinards,Brocoli,Chou-fleur,Poireaux,Courge,Concombre,Avocat,Citrons,Pommes,Bananes','Viande et poisson':'Poulet,Bœuf haché,Steaks hachés,Steaks,Bœuf à mijoter,Porc,Dinde,Saucisses,Merguez,Jambon,Lardons,Saumon,Poisson blanc,Crevettes','Frais':'Œufs,Lait,Beurre,Crème fraîche,Yaourts,Fromage râpé,Mozzarella,Parmesan,Fromage de chèvre,Feta,Pâte feuilletée,Pâte brisée','Boulangerie':'Pain,Pain de mie,Tortillas','Épicerie':'Pâtes,Riz,Semoule,Lentilles,Pois chiches,Haricots rouges,Quinoa,Farine,Sucre,Huile d’olive,Vinaigre,Moutarde,Sauce tomate,Tomates pelées,Thon en boîte,Maïs,Olives,Lait de coco,Bouillon cube,Herbes de Provence,Curry,Chocolat','Surgelés':'Légumes surgelés,Frites surgelées,Poisson pané surgelé'};
 const BASE={};Object.entries(CAT).forEach(([r,s])=>s.split(',').forEach(n=>{BASE[fid(n)]={name:n,rayon:r}}));
 const allFoods=()=>({...BASE,...foods}),foodNames=v=>Object.values(allFoods()).filter(x=>x.on===v).map(x=>x.name);
 function setFood(id,on){const f=foods[id]||BASE[id];if(f)put('foods',id,{...f,on})}
@@ -244,6 +249,16 @@ Chili tout simple|1|1|35|Bœuf haché:250 g;Haricots rouges:1 boîte;Tomates pel
 Burgers maison|1|0|20|Bœuf haché:300 g;Pain:2 petits pains;Tomates:1;Salade:0.5;Oignons:0.5|Former deux steaks et les cuire à cœur à la poêle./Faire griller les pains./Garnir de salade, tomate, oignon et steak.
 Tomates farcies|2|0|60|Tomates:4;Bœuf haché:300 g;Oignons:1;Ail:1 gousse;Riz:150 g|Chauffer le four à 180 °C, évider les tomates./Mélanger la viande, l'oignon, l'ail et la chair de tomate, saler, poivrer./Farcir les tomates, mettre le riz cru autour avec deux fois son volume d'eau./Cuire 45 minutes, jusqu'à ce que la farce soit cuite à cœur.
 Courgettes farcies|2|0|55|Courgettes:3;Bœuf haché:250 g;Oignons:1;Fromage râpé:60 g|Chauffer le four à 190 °C, couper les courgettes en deux et les creuser./Cuire l'oignon, la chair et le bœuf à la poêle, à cœur./Remplir les courgettes et couvrir de fromage./Cuire 30 minutes.
+Steaks hachés et frites|1|0|25|Steaks hachés:2;Frites surgelées:400 g|Cuire les frites au four selon le paquet./Cuire les steaks hachés à cœur à la poêle./Servir ensemble.
+Steaks hachés et purée|1|0|35|Steaks hachés:2;Pommes de terre:500 g;Lait:10 cl;Beurre:20 g|Cuire les pommes de terre 20 minutes à l'eau./Les écraser avec le lait et le beurre./Cuire les steaks hachés à cœur à la poêle et servir.
+Steaks hachés et haricots verts|1|0|20|Steaks hachés:2;Haricots verts:300 g|Cuire les haricots verts à l'eau salée./Cuire les steaks hachés à cœur à la poêle./Servir ensemble.
+Steaks hachés à la sauce tomate et riz|1|1|25|Steaks hachés:2;Sauce tomate:250 g;Oignons:1;Riz:150 g|Cuire le riz./Faire dorer l'oignon et les steaks hachés à la poêle./Ajouter la sauce tomate et mijoter 10 minutes, jusqu'à ce que la viande soit cuite à cœur./Servir avec le riz.
+Steaks hachés à la crème et champignons|1|1|25|Steaks hachés:2;Champignons:200 g;Crème fraîche:15 cl;Pâtes:200 g|Cuire les pâtes dans l'eau salée./Cuire les steaks hachés à cœur à la poêle et les réserver./Dorer les champignons, ajouter la crème et chauffer 3 minutes./Napper les steaks et servir avec les pâtes.
+Cheeseburgers aux steaks hachés|1|0|15|Steaks hachés:2;Pain:2 petits pains;Tomates:1;Salade:0.5;Fromage râpé:40 g|Cuire les steaks hachés à cœur à la poêle et poser le fromage dessus./Faire griller les pains./Garnir de salade, de tomate et de steak.
+Steaks sauce moutarde et pommes de terre|1|1|30|Steaks:2;Moutarde:2 c. à s.;Crème fraîche:15 cl;Pommes de terre:400 g|Cuire les pommes de terre 20 minutes à l'eau./Cuire les steaks à la poêle et les réserver. Pour des steaks hachés, cuire à cœur./Verser la crème et la moutarde dans la poêle, chauffer 3 minutes./Napper les steaks et servir.
+Bœuf aux carottes|1|1|150|Bœuf à mijoter:400 g;Carottes:5;Oignons:1;Bouillon cube:1|Faire dorer le bœuf en morceaux avec l'oignon dans une cocotte./Ajouter les carottes en rondelles, le bouillon et couvrir d'eau./Couvrir et mijoter 2 heures à feu doux, jusqu'à ce que la viande soit tendre.
+Bœuf mijoté à la tomate|1|1|150|Bœuf à mijoter:400 g;Tomates pelées:1 boîte;Oignons:1;Ail:1 gousse;Pâtes:200 g|Faire dorer le bœuf en morceaux avec l'oignon dans une cocotte./Ajouter les tomates, l'ail et un verre d'eau./Couvrir et mijoter 2 heures à feu doux, jusqu'à ce que la viande soit tendre./Cuire les pâtes et servir.
+Pot-au-feu simple|1|0|180|Bœuf à mijoter:500 g;Carottes:4;Poireaux:2;Pommes de terre:400 g;Oignons:1|Mettre le bœuf et l'oignon dans une cocotte, couvrir largement d'eau salée./Mijoter 2 heures à feu doux./Ajouter les carottes et les poireaux en tronçons, cuire 20 minutes./Ajouter les pommes de terre et cuire encore 25 minutes.
 Saucisses lentilles|1|1|40|Saucisses:4;Lentilles:180 g;Carottes:2;Oignons:1|Faire dorer les saucisses avec l'oignon./Ajouter les lentilles et les carottes en rondelles, couvrir largement d'eau./Mijoter 30 minutes, jusqu'à ce que les saucisses soient cuites à cœur. Saler à la fin.
 Saucisses et purée|1|0|35|Saucisses:4;Pommes de terre:600 g;Lait:10 cl;Beurre:30 g|Cuire les pommes de terre à l'eau 20 minutes./Cuire les saucisses à la poêle à feu moyen, à cœur./Écraser les pommes de terre avec le lait et le beurre, et servir.
 Couscous rapide aux merguez|2|1|40|Merguez:4;Semoule:180 g;Carottes:2;Courgettes:1;Pois chiches:1 boîte;Sauce tomate:150 g|Mettre carottes, courgette, pois chiches et sauce tomate dans une casserole avec un grand verre d'eau./Mijoter 25 minutes./Cuire les merguez à cœur à la poêle./Préparer la semoule à l'eau bouillante et servir.
@@ -312,14 +327,14 @@ Crevettes et pâtes|1|1|20|Crevettes:250 g;Pâtes:200 g;Crème fraîche:15 cl|Cu
 /* Familles d'aliments à éviter : mot saisi -> ingrédients concernés */
 const EVITER=[[/porc/,/porc|jambon|lardon|saucisse/],[/viande|vegetar/,/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon|bouillon/],[/vegan|vegetal/,/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon|bouillon|saumon|poisson|thon|crevette|oeuf|lait$|beurre|creme|from|mozza|parmesan|feta|pate/],[/lait|lactose|laitier/,/^lait$|beurre|creme|yaourt|fromage|mozza|parmesan|feta|pate (feuill|bris)|puree|pain|jambon|saucisse|bouillon/],[/gluten|\bble\b/,/^pates$|semoule|farine|pain|tortilla|pate (feuill|bris)|pane|saucisse|merguez|bouillon|frites/],[/oeuf/,/oeuf|^pates$|pane|pate (feuill|bris)/],[/poisson/,/poisson|saumon|thon/],[/crustace|fruits? de mer/,/crevette/],[/arachide|cacahu|noix|fruits? a coque|noisette|amande/,/chocolat|curry|pate (feuill|bris)|pain/],[/moutarde/,/moutarde|bouillon|curry|saucisse|merguez/],[/celeri/,/bouillon|sauce tomate|curry|saucisse/],[/soja/,/pain|pate (feuill|bris)|pane|bouillon|saucisse|merguez|tortilla|thon en boite/],[/fromage/,/fromage|mozza|parmesan|feta/],[/boeuf/,/boeuf|steak|merguez|bouillon/]];
 const VIANDE=/poulet|boeuf|steak|porc|dinde|saucisse|merguez|jambon|lardon/,POISSON=/saumon|poisson|thon|crevette/,contient=(r,x)=>r.i.some(([n])=>x.test(norm(n)));
-function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja,max:nb=4,strict}){
+function proposer({have,ppl,tim,avoid,niv,sauce,viande,deja,max:nb=4,strict,libre}){
   const H=new Set(have.map(fid)),base=/^(huile|sel|poivre|eau)\b/,stop=/^(de|du|des|les|la|le|et|ou|aux?|pas|sans|rien|allergie|allergique)$/;
   const mots=norm(avoid).split(/[,;.\/\n]| et | ou /).map(s=>s.split(/\s+/).filter(w=>w&&!stop.test(w)).join(' ')).filter(Boolean);
   const mauvais=r=>mots.some(m=>{const g=EVITER.filter(x=>x[0].test(m)).map(x=>x[1]),k=fid(m),t=norm(r.t);return r.i.some(([n])=>g.some(x=>x.test(norm(n)))||(k.length>2&&fid(n).includes(k)))||(k.length>2&&fid(t).includes(k))});
   const max=+(/\d+/.exec(tim)||[999])[0];
-  const ok=LIVRE.filter(r=>r.m<=max&&(!niv||r.n===(niv==='simple'?2:1))&&(!sauce||r.s===(sauce==='en sauce'?1:0))&&(!viande||(viande==='viande'?contient(r,VIANDE):viande==='poisson'?contient(r,POISSON):!contient(r,VIANDE)&&(viande==='sans'||!contient(r,POISSON))))&&!mauvais(r)&&(!strict||r.i.every(([n])=>H.has(fid(n))||base.test(norm(n)))));
+  const ok=LIVRE.filter(r=>r.m<=max&&(!niv||r.n===(niv==='simple'?2:1))&&(!sauce||r.s===(sauce==='en sauce'?1:0))&&(!viande||(/^x:/.test(viande)?r.i.some(([n])=>fid(n)===viande.slice(2)):viande==='viande'?contient(r,VIANDE):viande==='poisson'?contient(r,POISSON):!contient(r,VIANDE)&&(viande==='sans'||!contient(r,POISSON))))&&!mauvais(r)&&(!strict||r.i.every(([n])=>H.has(fid(n))||base.test(norm(n)))));
   let l=ok.filter(r=>!deja.includes(r.t));if(l.length<Math.min(nb,ok.length))l=ok;
-  const note=r=>{const q=r.i.filter(x=>!base.test(norm(x[0])));return q.filter(x=>H.has(fid(x[0]))).length/q.length+Math.random()*(H.size?.12:1)};
+  const note=r=>{const q=r.i.filter(x=>!base.test(norm(x[0])));if(libre)return Math.random()+(q.some(x=>!H.has(fid(x[0])))?.5:0);return q.filter(x=>H.has(fid(x[0]))).length/q.length+Math.random()*(H.size?.12:1)};
   const q=s=>{const m=/^([\d.]+)\s*(.*)$/.exec(s||'');if(!m)return s||'';let n=m[1]*ppl/2,u=m[2];n=/^(g|cl)$/.test(u)?(u==='g'?Math.round(n/10)*10:Math.ceil(n)):Math.ceil(n*2)/2;if(!u||/tranche|gousse|boîte|cuisse|escalope|filet|pavé|côte|pain/.test(u))n=n<1?n:Math.ceil(n);if(n>1&&/^(gousse|boîte)$/.test(u))u+='s';return(String(n).replace('.',',')+' '+u).trim()};
   return l.map(r=>[note(r),r]).sort((a,b)=>b[0]-a[0]).slice(0,nb).map(([,r])=>({titre:r.t,resume:r.n===1?'Très facile.':'Simple.',minutes:r.m,ingredients:r.i.map(([n,x])=>({nom:n,quantite:q(x),rayon:(BASE[fid(n)]||{}).rayon||rayon(n),manquant:!H.has(fid(n))&&!base.test(norm(n))})),etapes:r.e}))}
 
@@ -340,11 +355,14 @@ function dayOpts(sel,start=week){return Array.from({length:14},(_,i)=>{const d=p
 const ingLine=x=>`<li>${esc(x.nom)}${x.quantite?', '+esc(x.quantite):''}</li>`;
 const det=m=>(m.ingredients?.length?`<h3>Ingrédients</h3><ul>${m.ingredients.map(ingLine).join('')}</ul>`:'')+(m.etapes?.length?`<h3 style="margin-top:12px">Préparation</h3><ol>${m.etapes.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'');
 
-function openSlot(id){cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=dayname(d)+' '+s;$('mname').value=m?.title||'';
+let vu1;
+function openSlot(id){if(vu1!==id){vu1=id;$('cvia').innerHTML=$('via').innerHTML;$('cvia').value=$('csau').value=''}cur=id;const[d,s]=id.split('_'),m=meals[id];$('mt').textContent=dayname(d)+' '+s;$('mname').value=m?.title||'';
   $('mday').innerHTML=dayOpts(d);$('mslot').value=s;$('mmove').hidden=$('mdel').hidden=!m;
   $('mbody').innerHTML=m?det(m)+(m.ingredients?.length?'<div class="row"><button data-act="meal2list">Mettre les ingrédients dans la liste</button><button data-act="gardermeal">'+(recipes[rid(m.title)]?'Enregistrée ✓':'Enregistrer la recette')+'</button></div>':''):'';
+  const h=m?.ingredients?.find(x=>HACHE[fid(x.nom)]);$('mhache').innerHTML=h?`<button data-act="hache">Garder ce repas, avec ${HACHE[fid(h.nom)]==='Steaks hachés'?'des steaks hachés':'du bœuf haché'}</button>`:'';
   $('mpd').open=!m;$('mchg').hidden=!m||id<nextKey();$('mdlg').showModal();if(!m)$('mname').focus()}
 function chips(){$('chips').innerHTML=ings.map((x,i)=>`<button data-act="unchip" data-v="${i}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('')}
+const HACHE={'boeuf-hache':'Steaks hachés','steak-hache':'Bœuf haché'};
 const rid=t=>'r-'+fid(t);
 const manque=x=>!(allFoods()[fid(x.nom)]||{}).on&&!/^(huile|sel|poivre|eau)\b/.test(norm(x.nom));
 const frais=m=>({...m,ingredients:(m.ingredients||[]).map(x=>({...x,manquant:manque(x)}))});
@@ -362,7 +380,7 @@ function aimsg(t){$('aimsg').textContent=t||'';$('aimsg').hidden=!t}
 function takeIng(e=$('ing')){e.value.split(/[,;\n]/).forEach(addFood);e.value=''}
 const deja=[];
 function ask(){takeIng();const have=[...foodNames(true),...ings];
-  const l=proposer({have,ppl:+$('ppl').value||2,tim:$('tim').value,avoid:$('avoid').value,niv:$('niv').value,sauce:$('sau').value,viande:$('via').value,strict:!!$('stk').value,deja:deja.slice(-40)});
+  const l=proposer({have,ppl:+$('ppl').value||2,tim:$('tim').value,avoid:$('avoid').value,niv:$('niv').value,sauce:$('sau').value,viande:$('via').value,strict:!!$('stk').value,libre:$('lib').checked,deja:deja.slice(-40)});
   l.forEach(x=>{x.ppl=+$('ppl').value||2});recs=l;deja.push(...l.map(x=>x.titre));drawRecs();aimsg(!l.length&&$('stk').value?(have.length?"Aucune recette possible uniquement avec vos aliments cochés. Cochez-en d'autres, ou autorisez les achats.":"Cochez d'abord les aliments que vous avez, plus haut dans « Nos aliments »."):!l.length?"Aucune recette ne correspond à ces choix. Essayez avec moins de critères.":$('avoid').value.trim()?"En cas d'allergie, vérifiez toujours les étiquettes des produits.":'');if(l.length)$('missw').scrollIntoView({block:'start'});
   $('ask').textContent=recs.length?"Proposer d'autres recettes":'Proposer des recettes'}
 function openAI(t){target=t||'';$('ait').textContent=t?`Idées pour ${dayname(t.split('_')[0]).toLowerCase()} ${t.split('_')[1]}`:'Idées de recettes';chips();drawRecs();$('aidlg').showModal()}
@@ -406,11 +424,20 @@ const A={ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},ta
     const M=menuSemaine(B.length,choix({strict:true,deja:L.map(k=>meals[k].title)})),X=B.slice(0,M.length),r=B.length-M.length;
     if(!M.length)return toast('Pas assez d\'aliments pour remplacer '+(r>1?'ces '+r+' repas':'ce repas'));
     toast((M.length>1?M.length+' repas changés':'1 repas changé')+(r?`, ${r} ${r>1?'demandent':'demande'} encore des achats`:''),lot(()=>X.forEach((k,i)=>place(k,M[i],+$('ppl').value||2,false))))},
-  changer:b=>{const id=cur,v=b.dataset.v,ppl=+$('ppl').value||2;vus[id]=[...(vus[id]||[]),meals[id].title];
-    const deja=[...vus[id],...Object.keys(meals).filter(k=>k>=nextKey()).map(k=>meals[k].title)],o=choix({viande:v||$('via').value,max:1,deja});
-    const neuf=l=>l.find(r=>!deja.includes(r.titre));let r=neuf(proposer({...o,strict:true}))||neuf(proposer(o));
-    if(!r){vus[id]=[meals[id].title];r=proposer(o).find(x=>x.titre!==meals[id].title)}
-    if(!r)return toast('Aucune autre recette ne correspond');
+  hache:()=>{const id=cur,m=meals[id],i=m.ingredients.findIndex(x=>HACHE[fid(x.nom)]),a=m.ingredients[i],nom=HACHE[fid(a.nom)],st=nom==='Steaks hachés';
+    const n=+(/^[\d.,]+/.exec(a.quantite)||['0'])[0].replace(',','.'),g=/g$/.test(a.quantite)?n:n*125,nb=Math.max(1,Math.round(g/125)),b={...a,nom,quantite:!n?'':st?String(nb):g+' g',manquant:manque({nom})};
+    const swap=t=>t.replace(/au bœuf haché|aux steaks hachés|bœuf haché|steaks hachés/gi,w=>{const x=/^au/i.test(w)?(st?'aux steaks hachés':'au bœuf haché'):(st?'steaks hachés':'bœuf haché');return w[0]===w[0].toUpperCase()?x[0].toUpperCase()+x.slice(1):x});
+    const tour=st?'Émietter les steaks hachés et les utiliser comme du bœuf haché, à cuire à cœur.':'Former '+(nb>1?nb+' steaks':'un steak')+' avec le bœuf haché, à cuire à cœur.',et=(m.etapes||[]).filter(x=>!/^(Émietter les steaks hachés et|Former .* avec le bœuf haché,)/.test(x)),retour=et.length<(m.etapes||[]).length;
+    const v={...m,title:swap(m.title),ingredients:m.ingredients.map((x,k)=>k===i?b:x),etapes:retour?et:[tour,...et]};
+    const F=Object.entries(items).find(([,x])=>!x.done&&norm(x.name)===norm(a.nom)&&x.qty===a.quantite);if(F)put('items',F[0],null);
+    const d=lot(()=>{put('meals',id,v);if(F&&b.manquant)addItem(nom,b.quantite,b.rayon)});$('mdlg').close();openSlot(id);
+    toast(nom+(F&&b.manquant?' : liste de courses mise à jour':' à la place'),()=>{d();if(F)put('items',...F);$('mdlg').close()})},
+  changer:b=>{const id=cur,v=b.dataset.v,c=$('cvia').value,ppl=+$('ppl').value||2,libre=$('lib').checked;vus[id]=[...(vus[id]||[]),meals[id].title];
+    const viande=v==='viande'?(/^x:/.test(c)?c:'viande'):v||c||$('via').value;
+    const deja=[...vus[id],...Object.keys(meals).filter(k=>k>=nextKey()).map(k=>meals[k].title)],o=choix({viande,sauce:$('csau').value||$('sau').value,max:1,deja,libre});
+    const neuf=l=>l.find(r=>!deja.includes(r.titre)),large={...o,niv:'',tim:''};let r=(!libre&&neuf(proposer({...o,strict:true})))||neuf(proposer(o))||((v||c||$('csau').value)&&neuf(proposer(large)));
+    if(!r){vus[id]=[meals[id].title];r=[...proposer({...o,max:2}),...proposer({...large,max:2})].find(x=>x.titre!==meals[id].title)}
+    if(!r)return toast('Aucune autre recette ne correspond à ces choix');
     annul[id]?.();
     const a=r.ingredients.filter(x=>x.manquant).map(x=>x.nom.toLowerCase()),d=annul[id]=lot(()=>place(id,r,ppl,true));$('mdlg').close();openSlot(id);
     toast(r.titre+(a.length?'. Ajouté aux courses : '+a.join(', '):'. Vous avez tout ce qu\'il faut'),()=>{d();delete annul[id];$('mdlg').close()})},
@@ -443,9 +470,10 @@ document.querySelectorAll('.addf').forEach(f=>f.addEventListener('submit',e=>{e.
 $('mform').addEventListener('submit',e=>{e.preventDefault();const t=$('mname').value.trim();if(!t){$('mname').focus();return}
   const m=meals[cur],to=m?$('mday').value+'_'+$('mslot').value:cur,o=meals[to];put('meals',to,{...(m||{}),title:t});
   if(to!==cur)put('meals',cur,o||null);$('mdlg').close();toast(to!==cur&&o?'Repas échangés':'Repas enregistré')});
-const prefs=()=>{const v={avoid:$('avoid').value,ppl:+$('ppl').value||2,niv:$('niv').value,sau:$('sau').value,via:$('via').value,stk:$('stk').value};if(db)db.doc('settings/ia').set(v).catch(fail);else try{localStorage.setItem('cr-prefs',JSON.stringify(v))}catch{}};
-$('sv').addEventListener('change',()=>{$('via').value=$('sv').value;prefs()});$('avoid').addEventListener('change',prefs);['ppl','niv','sau','via','stk'].forEach(i=>$(i).addEventListener('change',prefs));
-const setPrefs=p=>{if(p){if(document.activeElement!==$('avoid'))$('avoid').value=p.avoid||'';if(document.activeElement!==$('ppl'))$('ppl').value=p.ppl||2;$('niv').value=p.niv||'';$('sau').value=p.sau||'';$('via').value=p.via||'';$('stk').value=p.stk||''}};
+const prefs=()=>{const v={avoid:$('avoid').value,ppl:+$('ppl').value||2,niv:$('niv').value,sau:$('sau').value,via:$('via').value,stk:$('stk').value,libre:$('lib').checked};if(db)db.doc('settings/ia').set(v).catch(fail);else try{localStorage.setItem('cr-prefs',JSON.stringify(v))}catch{}};
+$('sv').addEventListener('change',()=>{$('via').value=$('sv').value;prefs()});$('avoid').addEventListener('change',prefs);$('stk').addEventListener('change',()=>{if($('stk').value)$('lib').checked=$('lib2').checked=false});['ppl','niv','sau','via','stk'].forEach(i=>$(i).addEventListener('change',prefs));
+const setPrefs=p=>{if(p){if(document.activeElement!==$('avoid'))$('avoid').value=p.avoid||'';if(document.activeElement!==$('ppl'))$('ppl').value=p.ppl||2;$('niv').value=p.niv||'';$('sau').value=p.sau||'';$('via').value=p.via||'';$('stk').value=p.stk||'';$('lib').checked=$('lib2').checked=!!p.libre}};
+['lib','lib2'].forEach(i=>$(i).addEventListener('change',e=>{$('lib').checked=$('lib2').checked=e.target.checked;if(e.target.checked)$('stk').value='';prefs()}));
 
 async function start(s){if(s?.week){week=from(s.week);ings=s.ings||[];recs=s.recs||[];$('newitem').value=s.item||'';$('ing').value=s.ing||''}
   tab(s?.tab||'plan');draw();if(s?.ai)openAI(s.target);
