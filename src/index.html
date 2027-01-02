@@ -56,25 +56,27 @@ main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=a
 @media(min-width:960px){#days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.day{grid-template-columns:minmax(0,1fr);grid-template-rows:64px 1fr 1fr}.day h3{text-align:center;font-size:21px}.slot{min-height:max(150px,calc((100dvh - 262px)/2));font-size:18px;justify-content:flex-start;padding:14px 12px}.slot small{margin-bottom:6px}}
 </style>
 <style>
-body:not([data-tab=assistant]) #scene{display:none}body[data-tab=assistant] #fab{display:none}#scene{position:relative;height:clamp(230px,44dvh,420px);overflow:hidden;background:#f6dfae url(img/cuisine.webp) 50% 0/auto 100%;--u:calc(clamp(230px,44dvh,420px)/9.6)}
+body:not([data-tab=assistant]) #scene{display:none}body[data-tab=assistant] #fab,body[data-tab=assistant] #fabg{display:none}#scene{position:relative;height:clamp(230px,44dvh,420px);overflow:hidden;background:#f6dfae url(img/cuisine.webp) 50% 0/auto 100%;--u:calc(clamp(230px,44dvh,420px)/9.6)}
 #chef{position:absolute;left:calc(50% - var(--u)*2.3);bottom:calc(var(--u)*.85);width:calc(var(--u)*4.6);height:calc(var(--u)*7.4);padding:0;border-radius:18px;background:none;min-height:0}
 #chef i{position:absolute;inset:0;background:url(img/chef-idle.webp) 0 0/1200% 100% no-repeat;animation:bande 3.6s steps(12,jump-none) infinite;filter:drop-shadow(0 2px 3px #0005)}
 #chef.walk i{background-image:url(img/chef-walk.webp);animation-duration:1.15s}#chef.talk i{background-image:url(img/chef-talk.webp);animation-duration:2.2s}#chef.cook i{background-image:url(img/chef-cook.webp);animation-duration:2.4s}#chef.g i{transform:scaleX(-1)}
 @keyframes bande{to{background-position:100% 0}}
 #precharge{position:absolute;width:0;height:0;overflow:hidden;background:url(img/chef-walk.webp),url(img/chef-talk.webp),url(img/chef-cook.webp)}
 #ilot{position:absolute;left:calc(50% + var(--u)*1.7);bottom:0;width:calc(var(--u)*7.4);height:calc(var(--u)*5.2);background:url(img/ilot.webp) 0 0/100% 100%;pointer-events:none}
-#cmic{position:absolute;left:max(12px,2.5vw);bottom:12px;background:#d4301c;color:#fff;box-shadow:0 3px 10px #0005;min-height:50px;font-size:18px;padding:8px 20px;z-index:2}#scene.ecoute #cmic{background:#1f7a45}#scene.ecoute #chef::before{content:"";position:absolute;left:50%;top:30%;width:70%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#ffffffb0;animation:echo 1.8s ease-out infinite}
+#parler{position:absolute;left:max(12px,2.5vw);right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;z-index:2}#parler button{background:#d4301c;color:#fff;box-shadow:0 3px 10px #0005;min-height:50px;font-size:18px;padding:8px 20px}#parler #gmic{background:#4a1740}#parler button.ecoute{background:#1f7a45!important}#parler button.attend{opacity:.75}@media(max-width:560px){#parler{gap:8px;right:8px;left:8px}#parler button{flex:1;font-size:16px;padding:8px 6px}}
+#scene.ecoute #chef::before{content:"";position:absolute;left:50%;top:30%;width:70%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#ffffffb0;animation:echo 1.8s ease-out infinite}
 @keyframes echo{from{opacity:.8;scale:.5}to{opacity:0;scale:1.7}}
 #bulle{position:absolute;left:max(12px,2.5vw);top:12px;max-width:min(60%,420px);background:#fff;color:#31102b;border-radius:14px;padding:8px 14px;font-weight:600;box-shadow:0 2px 8px #0003}
 #fab{position:fixed;right:18px;bottom:18px;z-index:5;width:78px;height:78px;padding:0;border-radius:50%;background:#fff url(img/chef-tete.webp) 50% 40%/88% no-repeat;border:4px solid #d4301c;box-shadow:0 4px 14px #0006}#fab.ecoute{border-color:#1f9d57;animation:halo 1.6s ease-out infinite}#fab.attend{opacity:.7}#fab.q::after{content:"?";position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:#d4301c;color:#fff;font:700 18px/28px Gabarito,sans-serif}
+#fabg{position:fixed;right:108px;bottom:25px;z-index:5;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:#4a1740;color:#fff3d1;font-size:14px;border:3px solid #fff3d1;box-shadow:0 4px 14px #0006}#fabg.ecoute{background:#1f7a45;animation:halo 1.6s ease-out infinite}#fabg.attend{opacity:.7}
 @keyframes halo{from{box-shadow:0 0 0 0 #1f9d57b0}to{box-shadow:0 0 0 22px #1f9d5700}}
 body:not([data-tab=assistant]) main{padding-bottom:112px}@media(max-width:760px){body:not([data-tab=assistant])>#toast{bottom:106px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #gemcle a{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:12px;background:var(--tint);font-weight:600;color:var(--ink);text-decoration:none}#gemcle{background:var(--card);border-radius:16px;padding:14px 18px;display:grid;gap:10px}
 #proch{width:100%;text-align:left;background:#fff04a;border:4px solid #ff4326;border-radius:20px;padding:16px 20px;margin-bottom:14px;display:block;color:#31102b}#proch small{display:block;font-size:17px;color:#8f1f0e}#proch b{font:700 clamp(24px,3.4vw,36px)/1.15 Gabarito,Figtree,sans-serif}
 </style>
-<div id="scene"><button id="chef" class="idle" aria-label="Parler au chef"><i></i></button><span id="ilot"></span><span id="precharge"></span><p id="bulle" hidden></p><button id="cmic" >Parler avec le chef</button></div>
-<div class="sr"><p id="cvous"></p><p id="cdit" role="status"></p></div><button id="fab" aria-label="Parler avec le chef"></button>
+<div id="scene"><button id="chef" class="idle" aria-label="Parler au chef"><i></i></button><span id="ilot"></span><span id="precharge"></span><p id="bulle" hidden></p><div id="parler"><button id="cmic">Parler avec le chef</button><button id="gmic">Parler avec Gemini</button></div></div>
+<div class="sr"><p id="cvous"></p><p id="cdit" role="status"></p></div><button id="fabg" aria-label="Parler avec Gemini">Gemini</button><button id="fab" aria-label="Parler avec le chef"></button>
 <main>
 <section id="assist" aria-label="Assistant"><button id="proch" data-act="prochain"><small></small><b></b></button><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div id="duo"><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><button id="adapt" data-act="adapter">Mettre à jour les repas selon nos aliments</button></div>
 <div id="gemcle" hidden><h3>Relier Gemini au chef</h3><p>Cette appli a besoin de sa propre clé gratuite. Créez-la chez Google, copiez-la, puis collez-la ici une seule fois : elle servira sur tous vos appareils.</p><p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Créer la clé chez Google</a></p><form id="gemform" class="put"><input id="gemk" type="password" aria-label="Clé Gemini" placeholder="Collez la clé ici" autocomplete="off" spellcheck="false" required style="flex:1 1 220px;width:auto"><button class="go">Relier</button></form></div></section>
@@ -84,7 +86,7 @@ body:not([data-tab=assistant]) main{padding-bottom:112px}@media(max-width:760px)
 <style>
 #list{max-width:900px;margin:auto;background:var(--card);border-radius:20px;padding:18px}
 #recettes{max-width:900px;margin:auto;background:var(--card);border-radius:20px;padding:18px}#saved{display:grid;gap:14px}
-#maliste{width:100%;min-height:60px;font-size:20px;margin-bottom:14px}#add{display:flex;gap:8px}#add input{flex:1}
+#malin{width:100%;min-height:60px;font-size:20px;margin-bottom:14px;background:#4a1740;color:#fff3d1}#malin small{display:block;font-weight:400;font-size:15px}#maliste{width:100%;min-height:60px;font-size:20px;margin-bottom:14px}#add{display:flex;gap:8px}#add input{flex:1}
 #drive,#envoi{border-top:2px solid var(--line);margin-top:20px;padding-top:16px}#drive h3,#envoi h3{font-size:20px;margin-bottom:6px}#drive a,#envoi a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:12px;background:var(--tint);font-weight:600;color:var(--ink);text-decoration:none}#envoi #wa,#drive a[data-act]{background:var(--red);color:var(--onred)}
 #items h3{font-size:16px;margin:18px 0 2px;color:var(--red)}
 .it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
@@ -95,6 +97,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red);ma
 </style>
 <section id="list" aria-label="Liste de courses"><div class="head"><h2>Liste de courses</h2><span id="count"></span></div>
 <button class="go" data-act="maliste" id="maliste">Préparer ma liste avec le chef</button>
+<button data-act="malin" id="malin">Courses intelligentes avec Gemini<small>Il regarde vos repas et vos placards, et propose ce qui manque</small></button>
 <form id="add"><input id="newitem" aria-label="Article à ajouter" placeholder="Ex. 6 œufs, lait, tomates" autocomplete="off" enterkeyhint="done"><button class="go">Ajouter</button></form>
 <div id="sugg" hidden></div><div id="items"></div><div class="row"><button data-act="clear" id="clear">Retirer les articles cochés</button><button data-act="adapter">J'ai fait les courses : mettre à jour les repas</button><button data-act="vider" id="vider">Vider toute la liste</button></div>
 <div id="envoi"><h3>Envoyer la liste</h3><p>Choisissez votre propre nom dans WhatsApp pour l'avoir sur votre téléphone, ou quelqu'un de la famille.</p>
@@ -422,9 +425,9 @@ function lot(f){const am={...meals},ai={...items},ar={...recipes};f();const mr=[
 let P=null,veille=null;const posP={};
 const DANGER=/cui(re|t|sson)|\bfour\b|enfourn|poêle|cocotte|casserole|dor(er|é)|grill|gratin|bouill|mijot|chauff|fondre|fondu|revenir|réserver|caram|coup(er|é)|éminc|hach(er|é)|épluch|mixer|rondelle|tronçon|évider|creuser/i;
 const paroles=()=>P.i===0?'On prépare les ingrédients. '+P.r.ingredients.map(x=>x.nom+(dose(x,P.r)?', '+dose(x,P.r):'')).join('. '):P.i>P.r.etapes.length?"C'est prêt. Bon appétit !":'Étape '+P.i+'. '+P.r.etapes[P.i-1];
-function parler(){if(!window.speechSynthesis)return;speechSynthesis.cancel();if(!P||$('plire').getAttribute('aria-pressed')!=='true')return;
-  const u=new SpeechSynthesisUtterance(paroles().replace(/c\. à s\./g,'cuillères à soupe').replace(/(\d) g\b/g,'$1 grammes').replace(/(\d) cl\b/g,'$1 centilitres')),v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));u.lang='fr-FR';if(v)u.voice=v;u.rate=.92;
-  speechSynthesis.speak(u)}
+/* Le pas à pas est lu par la voix du chef ; suiteVoix : ouvert depuis une conversation, on continue à la voix */
+let suiteVoix=false;
+function parler(){taire();if(P&&$('plire').getAttribute('aria-pressed')==='true')prononcer(paroles())}
 function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fin?0:i;$('pt').textContent=P.r.titre;$('pbar').firstElementChild.style.width=Math.round(i/(n+1)*100)+'%';
   $('pnum').textContent=fin?'':i?`Étape ${i} sur ${n}`:'Pour commencer';$('ptxt').textContent=fin?"C'est prêt, bon appétit !":i?P.r.etapes[i-1]:'Sors tous les ingrédients.'+(P.r.ppl?' C\'est pour '+P.r.ppl+(P.r.ppl>1?' personnes.':' personne.'):'');
   $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${dose(x,P.r)?', '+esc(dose(x,P.r)):''}</label></li>`).join('');
@@ -443,20 +446,20 @@ async function ecouter(){if(!micOn||ecoute||!P||document.hidden)return;const e=e
     const k=e.rec=new m.KaldiRecognizer(e.ctx.sampleRate,JSON.stringify([...MOTS,'[unk]']));k.setWords(true);let der=0;
     k.on('result',x=>{if(fini())return;const w=(x.result.result||[]).filter(y=>MOTS.includes(y.word)&&y.conf>=.7).pop();if(!w||Date.now()-der<1200)return;der=Date.now();
       if(w.word==='précédent')pas(-1);else if(w.word==='répète'){$('plire').setAttribute('aria-pressed','true');parler()}else pas(1)});
-    const src=e.ctx.createMediaStreamSource(f),n=e.noeud=e.ctx.createScriptProcessor(4096,1,1);n.onaudioprocess=x=>{if(!fini()&&!window.speechSynthesis?.speaking)try{k.acceptWaveform(x.inputBuffer)}catch{}};src.connect(n);n.connect(e.ctx.destination);
+    const src=e.ctx.createMediaStreamSource(f),n=e.noeud=e.ctx.createScriptProcessor(4096,1,1);n.onaudioprocess=x=>{if(!fini()&&!window.speechSynthesis?.speaking&&!VC.fin)try{k.acceptWaveform(x.inputBuffer)}catch{}};src.connect(n);n.connect(e.ctx.destination);
     pmsg("J'écoute : dites « suivant », « précédent » ou « répète ».")}
   catch(x){if(fini())return;reglerMic(false);pmsg(x?.name==='NotAllowedError'||x?.name==='NotFoundError'?"Le micro n'est pas autorisé. Utilisez le bouton « Suivant ».":"L'écoute n'a pas pu démarrer. Vérifiez Internet pour la première fois, ou utilisez le bouton « Suivant ».")}}
 function reglerMic(on){micOn=on;$('pmic').setAttribute('aria-pressed',String(on));if(on)ecouter();else{couperMic();pmsg('')}}
 async function eveil(){try{if(P&&!document.hidden)veille=await navigator.wakeLock?.request('screen');if(!P)veille?.release()}catch{}}
-$('pdlg').addEventListener('close',()=>{P=null;couperMic();pmsg('');window.speechSynthesis?.cancel();try{veille?.release()}catch{}veille=null});
-document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden){window.speechSynthesis?.cancel();couperMic()}else{eveil();ecouter()}});
+$('pdlg').addEventListener('close',()=>{P=null;couperMic();pmsg('');taire();try{veille?.release()}catch{}veille=null});
+document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden){taire();couperMic()}else{eveil();ecouter()}});
 $('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(navigator.mediaDevices?.getUserMedia&&window.WebAssembly);
-try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
+try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')!=='non'))}catch{}
 const copie=t=>{if(!restants().length)return toast('La liste est vide');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Liste copiée'),()=>toast("La liste n'a pas pu être copiée"))};
 $('partage').hidden=!navigator.share;
 const A={prochain:()=>{const k=nextKey();meals[k]?openSlot(k):openAI(k)},importer:()=>ouvreImport(),modifier:b=>ouvreImport('',b.dataset.v),ranger:b=>ouvreCat(b.dataset.v),newcat:()=>ouvreCat(null),rencat:()=>ouvreCat(null,'nom'),filtrer:b=>{filtre=b.dataset.v;drawSaved()},
   supcat:()=>{const c=filtre,l=cats;cats=cats.filter(x=>x!==c);filtre='';setting('categories',{liste:cats});toast('Catégorie supprimée, les recettes sont gardées',()=>{cats=l;setting('categories',{liste:l});draw()});draw()},
-  pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:etapes(m)},i:0,k:b.dataset.src==='m'?cur:''};if(veut||mode||attente){finir(true)}const k=posP[m.titre]||0;P.i=k<=P.r.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
+  pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:etapes(m)},i:0,k:b.dataset.src==='m'?cur:''};if(veut||mode||attente){finir(true)}const k=posP[m.titre]||0;P.i=k<=P.r.etapes.length?k:0;const sv=suiteVoix;suiteVoix=false;if(sv)$('plire').setAttribute('aria-pressed','true');debloquer();$('pdlg').showModal();dessinePas();eveil();if(sv&&!$('pmic').hidden)reglerMic(true);else ecouter()},
   pmic:()=>reglerMic(!micOn),psuiv:()=>pas(1),pprec:()=>pas(-1),
   plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
   ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),
