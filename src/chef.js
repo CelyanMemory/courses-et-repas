@@ -71,9 +71,9 @@ function grammaire(){const F=`j'ai|on a|il y a|il reste|il y a aussi|il n'y a pl
   const N=[...Object.values(allFoods()).map(x=>x.name),...Object.values(AUTRES).flatMap(x=>x.split(',')),...MAISON.flatMap(x=>x.d),...Object.values(items).map(x=>x.name)].map(x=>x.toLowerCase().replace(/’/g,"'").replace(/-/g,' ').replace(/[^a-zà-ÿœ' ]/g,' ').trim()).filter(Boolean);
   const G=new Set(F);N.forEach(n=>{const pl=/[sx]$/.test(n.split(' ')[0])&&!/^(riz|maïs|jus|pois$)/.test(n);G.add(n);(pl?['des ','les ']:['du ','de la ','le ','la ']).forEach(a=>G.add(a+n));G.add('plus de '+n)});return JSON.stringify([...G,'[unk]'])}
 function sourd(){const e=oreille;oreille=null;clearTimeout(silence);if(e){e.flux?.getTracks().forEach(t=>t.stop());e.noeud?.disconnect();try{e.rec?.remove()}catch{}e.ctx?.close().catch(()=>{})}etatMic()}
-const etatMic=()=>{const on=!!oreille?.pret;$('cmic').textContent=!veut?'Parler avec le chef':on?'Terminer la conversation':'Le chef arrive…';[SC,FB].forEach(x=>{x.classList.toggle('ecoute',on);x.classList.toggle('attend',veut&&!on)});FB.setAttribute('aria-label',veut?'Terminer la conversation avec le chef':'Parler avec le chef')};
+const etatMic=()=>{const on=!!(oreille?.pret||G?.pret);window.__occupe=veut;$('cmic').textContent=!veut?'Parler avec le chef':on?'Terminer la conversation':'Le chef arrive…';[SC,FB].forEach(x=>{x.classList.toggle('ecoute',on);x.classList.toggle('attend',veut&&!on)});FB.setAttribute('aria-label',veut?'Terminer la conversation avec le chef':'Parler avec le chef')};
 let silence;const veiller=()=>{clearTimeout(silence);silence=setTimeout(()=>{if(veut&&!parle&&mode!=='debrief')finir(true)},90000)};
-async function tendre(){if(!veut||oreille||P||document.hidden)return;const e=oreille={},fini=()=>oreille!==e;etatMic();
+async function tendre(){if(!veut||G||oreille||P||document.hidden)return;const e=oreille={},fini=()=>oreille!==e;etatMic();
   try{e.ctx=new(window.AudioContext||window.webkitAudioContext)();const f=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(fini()){f.getTracks().forEach(t=>t.stop());return}e.flux=f;
     const m=await moteur();if(fini())return;await e.ctx.resume();const k=e.rec=new m.KaldiRecognizer(e.ctx.sampleRate,grammaire());k.setWords(true);let tampon=[];
     k.on('partialresult',x=>{const t=x.result.partial||'';if(fini()||!t)return;if(mode==='debrief'&&/enlève|retire|supprime|ajoute|rajoute|stop|attends/.test(t)){if(!coupe){coupe=Date.now();taire()}}if(!muet&&!parle||coupe)$('cvous').textContent='« '+t.replace(/\[unk\]/g,'…')+' »'});
@@ -84,8 +84,8 @@ async function tendre(){if(!veut||oreille||P||document.hidden)return;const e=ore
     e.pret=true;etatMic();veiller()}
   catch(x){if(fini())return;veut=false;sourd();toast(x?.name==='NotAllowedError'||x?.name==='NotFoundError'?"Le chef ne vous entend pas : autorisez le micro pour cette appli.":"Le chef n'arrive pas à écouter. La première fois, il faut Internet.")}}
 function ouvrir(t,choix){venir();const d=t?dire(t,{choix}):Promise.resolve();return d}
-function parlerAuChef(){debloquer();if(veut)return finir(true);veut=!$('pmic').hidden;tendre();etatMic();if(rappelK){const k=rappelK;rappelK='';venir();return bilan(k)}if(!attente)ouvrir('Té, bonjour ! Je vous écoute. Qu\'est-ce qu\'on se mijote de bon ?',DEBUT)}
-function finir(doux){veut=false;mode='';guide=false;attente=null;coupe=0;sourd();taire();parle=0;muet=false;$('cvous').textContent='';flaner()}
+function parlerAuChef(){if(veut)return finir(true);const k=rappelK;rappelK='';k&&meals[k]?lancer('bilan',k,meals[k]):lancer('libre')}
+function finir(doux){veut=false;mode='';guide=false;attente=null;coupe=0;raccrocher();sourd();taire();parle=0;muet=false;$('cvous').textContent='';flaner()}
 
 /* Repas */
 const JS=J.map(x=>x.toLowerCase());
@@ -97,11 +97,11 @@ async function idee(s,F=[]){const neuf=/ autre | change /.test(s);if(!neuf)dejaD
   const A=neufs(proposer({...o,strict:true})).slice(0,3),L=[...A,...neufs(proposer(o)).filter(r=>!A.some(a=>a.titre===r.titre))].slice(0,3);idees=L;dejaDit.push(...L.map(r=>r.titre));
   if(!L.length){idees=[];return dire(neuf?'Je n\'ai plus d\'autre idée avec ces choix.':'Je ne trouve pas de recette avec ces choix.')}
   attente={t:'idee'};const mq=r=>{const m=manquants(r);return m.length?` (il manque : ${liste2(m.slice(0,3).map(x=>bas(x.nom)))}${m.length>3?' et d\'autres choses':''})`:''};
-  const debut=A.length===L.length?'Té, avec ce que vous avez : ':A.length?'Je vous propose : ':foodNames(true).length?'Rien de complet avec vos aliments, mais en faisant quelques courses : ':'Je ne connais pas encore vos aliments. En attendant : ';
+  const debut=A.length===L.length?'Avec ce que vous avez : ':A.length?'Je vous propose : ':foodNames(true).length?'Rien de complet avec vos aliments, mais en faisant quelques courses : ':'Je ne connais pas encore vos aliments. En attendant : ';
   return dire(debut+liste2(L.map(r=>r.titre+mq(r)),'ou')+`. Laquelle je mets pour ${quand(ideeSlot)} ?`,{choix:[...L.map((r,i)=>[r.titre,['la première','la deuxième','la troisième'][i]]),['Une autre idée','une autre idée']]})}
 function choisir(s){const i=/ premiere? /.test(s)?0:/ deuxieme | seconde? /.test(s)?1:/ troisieme | derniere? /.test(s)?2:/ (oui|d accord|celle la|ca marche) /.test(s)&&idees.length===1?0:idees.findIndex(r=>{const w=ou(r.titre).trim().split(' ').filter(x=>x.length>3),n=w.filter(x=>s.split(' ').map(rac).includes(rac(x))).length;return n&&n>=Math.min(2,w.length)});return idees[i]?i:-1}
 function prendre(i,s){const r=idees[i];if(/ (soir|midi|demain) /.test(s)||JS.some(j=>s.includes(' '+j+' ')))ideeSlot=creneau(s);const vieux=meals[ideeSlot]?.title,m=manquants(r);attente=null;
-  const u=geste(()=>place(ideeSlot,frais(r),+$('ppl').value||2,true));toast('Repas ajouté',u);const gd=guide;guide=false;if(gd)attente={t:'cuisine',k:ideeSlot};return dire(`Ah, ça va être bon, ça ! ${r.titre}, c'est noté pour ${quand(ideeSlot)}${vieux&&vieux!==r.titre?', à la place de '+vieux:''}.`+(m.length?` J'ajoute aux courses : ${liste2(m.map(x=>bas(x.nom)))}.`:'')+(gd?' La recette est enregistrée dans vos recettes. On la fait tout de suite, pas à pas ?':''))}
+  const u=geste(()=>place(ideeSlot,frais(r),+$('ppl').value||2,true));toast('Repas ajouté',u);const gd=guide;guide=false;if(gd)attente={t:'cuisine',k:ideeSlot};return dire(`Très bon choix ! ${r.titre}, c'est noté pour ${quand(ideeSlot)}${vieux&&vieux!==r.titre?', à la place de '+vieux:''}.`+(m.length?` J'ajoute aux courses : ${liste2(m.map(x=>bas(x.nom)))}.`:'')+(gd?' La recette est enregistrée dans vos recettes. On la fait tout de suite, pas à pas ?':''))}
 /* Un article enlevé des courses mais prévu dans un repas : soit il y en a à la maison, soit le repas change */
 const touches=()=>{const nk=nextKey();return Object.keys(meals).filter(k=>k>=nk&&manquants(meals[k]).some(x=>retires.has(fid(x.nom)))).sort()};
 function verifierRepas(){retires=new Set([...retires].filter(i=>!enListe(i).length&&!allFoods()[i]?.on));const B=touches();if(!B.length){retires.clear();return null}
@@ -157,7 +157,7 @@ async function entendre(t,libre){if(!t||!ready||P)return;$('cvous').textContent=
     if(a.t==='quoi'&&V.length&&!Ps.length){attente=null;return repondre(a.P.map(x=>({...x,a:V.at(-1).a})))}
     attente=null}
   if(/ annule /.test(s)){if(defaire){defaire();defaire=null;return dire('C\'est annulé.')}return dire('Il n\'y a rien à annuler.')}
-  if(/ (vide|efface|videz) (toute )?(la|ma|les) (liste|courses)/.test(s)){attente={t:'vider'};return dire('Boudu ! Je vide toute la liste de courses ?',{choix:[['Oui, vide-la','oui'],['Non','non']]})}
+  if(/ (vide|efface|videz) (toute )?(la|ma|les) (liste|courses)/.test(s)){attente={t:'vider'};return dire('Je vide toute la liste de courses ?',{choix:[['Oui, vide-la','oui'],['Non','non']]})}
   if(/ (prepare|preparer|preparez|dicte|lis|relis|lire|debrief)\b.*(liste|courses)| ma liste /.test(s)&&!Ps.length)return debrief();
   if(/ (fini|finis) de manger | repas est (fait|fini|termine) | on a mange | bien mange /.test(s)){const k=dernierRepas();return k?bilan(k):dire('Je ne vois pas de repas prévu récemment. Dites-moi ce qui est terminé.')}
   if(/ (idee|idees|propose[rz]?|proposez|faire a manger|faire avec|cuisiner|cuisine|autre (idee|recette|repas)|change[rz]? le repas|quoi manger|repas (sans|avec|rapide)) /.test(s))return idee(s,Ps.map(x=>x.id));
@@ -181,7 +181,7 @@ CH.addEventListener('click',parlerAuChef);$('cmic').addEventListener('click',par
 FB.addEventListener('click',parlerAuChef);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(veut)finir(true)}});
 /* « Que faire à manger ? » : le chef demande d'abord ce qu'il y a dans le placard, puis propose */
-A.ai=()=>{const[n,s]=nextMeal();if($('pmic').hidden)return openAI(iso(plus(new Date(),n))+'_'+s);debloquer();tab('assistant');rappelK='';if(!veut){veut=true;tendre()}etatMic();attente=null;mode='placard';guide=true;venir();const k=foodNames(true).length;
-  dire(k?`Allez, zou ! J'ai déjà ${k} aliment${k>1?'s':''} de noté${k>1?'s':''}. Qu'est-ce que vous avez d'autre dans le placard ? Quand c'est fini, dites « c'est tout ».`:'Allez, zou ! Qu\'est-ce que vous avez dans le placard ? Dites-moi tout, et quand c\'est fini, dites « c\'est tout ».')};
-A.maliste=()=>{debloquer();if(!veut){veut=!$('pmic').hidden;tendre()}debrief()};
-window.__chef={entendre,son:()=>({t:VC.el.currentTime,src:VC.el.src.slice(0,20)}),lirePhrase,grammaire,bilan,rappel,finir,etat:()=>({mode,attente,veut,voix:{pret:VC.pret,hs:VC.hs},retires:[...retires],courses:Object.values(items).filter(x=>!x.done).map(x=>x.name+' : '+achat(x.name,x.qty)),repas:Object.entries(meals).map(([k,m])=>k+' '+m.title)})};
+A.ai=()=>{if($('pmic').hidden)return openAI(nextKey());tab('assistant');rappelK='';if(veut)finir(true);lancer('manger')};
+function mangerIci(){if(!veut){veut=true;tendre()}etatMic();attente=null;mode='placard';guide=true;venir();const k=foodNames(true).length;
+  dire(k?`Allez ! J'ai déjà ${k} aliment${k>1?'s':''} de noté${k>1?'s':''}. Qu'est-ce que vous avez d'autre dans le placard ? Quand c'est fini, dites « c'est tout ».`:'Allez ! Qu\'est-ce que vous avez dans le placard ? Dites-moi tout, et quand c\'est fini, dites « c\'est tout ».')}
+A.maliste=()=>{if($('pmic').hidden)return;if(veut)finir(true);lancer('liste')};

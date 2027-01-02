@@ -1,22 +1,17 @@
-// Voix du chef, calculée sur l'appareil : texte -> prononciation (eSpeak NG) -> accent du Sud-Ouest -> voix (Piper)
+// Voix du chef, calculée sur l'appareil : texte -> prononciation (eSpeak NG) -> voix (Piper)
 importScripts('phon.js','ort.js');
 const IDS={" ":3,"!":4,"\"":150,"#":149,"$":2,"'":5,"(":6,")":7,",":8,"-":9,".":10,"0":130,"1":131,"2":132,"3":133,"4":134,"5":135,"6":136,"7":137,"8":138,"9":139,":":11,";":12,"?":13,"X":156,"^":1,"_":0,"a":14,"b":15,"c":16,"d":17,"e":18,"f":19,"g":154,"h":20,"i":21,"j":22,"k":23,"l":24,"m":25,"n":26,"o":27,"p":28,"q":29,"r":30,"s":31,"t":32,"u":33,"v":34,"w":35,"x":36,"y":37,"z":38,"æ":39,"ç":40,"ð":41,"ø":42,"ħ":43,"ŋ":44,"œ":45,"ǀ":46,"ǁ":47,"ǂ":48,"ǃ":49,"ɐ":50,"ɑ":51,"ɒ":52,"ɓ":53,"ɔ":54,"ɕ":55,"ɖ":56,"ɗ":57,"ɘ":58,"ə":59,"ɚ":60,"ɛ":61,"ɜ":62,"ɞ":63,"ɟ":64,"ɠ":65,"ɡ":66,"ɢ":67,"ɣ":68,"ɤ":69,"ɥ":70,"ɦ":71,"ɧ":72,"ɨ":73,"ɪ":74,"ɫ":75,"ɬ":76,"ɭ":77,"ɮ":78,"ɯ":79,"ɰ":80,"ɱ":81,"ɲ":82,"ɳ":83,"ɴ":84,"ɵ":85,"ɶ":86,"ɸ":87,"ɹ":88,"ɺ":89,"ɻ":90,"ɽ":91,"ɾ":92,"ʀ":93,"ʁ":94,"ʂ":95,"ʃ":96,"ʄ":97,"ʈ":98,"ʉ":99,"ʊ":100,"ʋ":101,"ʌ":102,"ʍ":103,"ʎ":104,"ʏ":105,"ʐ":106,"ʑ":107,"ʒ":108,"ʔ":109,"ʕ":110,"ʘ":111,"ʙ":112,"ʛ":113,"ʜ":114,"ʝ":115,"ʟ":116,"ʡ":117,"ʢ":118,"ʦ":155,"ʰ":145,"ʲ":119,"ˈ":120,"ˌ":121,"ː":122,"ˑ":123,"˞":124,"ˤ":146,"̃":141,"̧":140,"̩":144,"̪":142,"̯":143,"̺":152,"̻":153,"β":125,"ε":147,"θ":126,"χ":127,"ᵻ":128,"↑":151,"↓":148,"ⱱ":129};
-const CACHE='courses-chef-1',TAILLE={'ort.wasm':0,'phon.wasm':0,'phon-data.bin':0,'chef.bin':0};
+const CACHE='courses-chef-2',TAILLE={'ort.wasm':0,'phon.wasm':0,'phon-data.bin':0,'chef.bin':0};
 // Les fichiers sont gardés sur l'appareil après le premier téléchargement
 const fichier=async n=>{const c=await caches.open(CACHE),k=await c.match(n);if(k)return k.arrayBuffer();const r=await fetch(n);if(!r.ok)throw Error(n+' '+r.status);const b=await r.arrayBuffer();await c.put(n,new Response(b.slice(0))).catch(()=>{});return b};
+caches.delete('courses-chef-1').catch(()=>{});
 let base;const pret=()=>base??=(async()=>{const[w,pw,pd,m]=await Promise.all(['ort.wasm','phon.wasm','phon-data.bin','chef.bin'].map(fichier));ort.env.wasm.numThreads=1;ort.env.wasm.wasmBinary=w;ort.env.wasm.wasmPaths={mjs:new URL('ort-w.js',location.href).href};
   return{pw,pd,s:await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']})}})().catch(e=>{base=null;throw e});
 const phon=async(t,b)=>{const o=[],m=await createPiperPhonemize({print:x=>o.push(x),printErr(){},wasmBinary:b.pw.slice(0),getPreloadedPackage:()=>b.pd.slice(0),locateFile:u=>u});m.callMain(['-l','fr','--input',JSON.stringify([{text:t}]),'--espeak_data','/espeak-ng-data']);return JSON.parse(o[0]).phonemes.join('')};
-const CONS=/[bdfɡgkjlmnɲpʁrstvzʃʒɥw]$/;
-// L'accent : on prononce les « e » de fin, « pain » devient « paing », et les « o » s'ouvrent
-function accent(t,p){const W=t.toLowerCase().split(/\s+/).filter(x=>/[\p{L}\d]/u.test(x)),F=p.split(' ');
-  if(W.length===F.length)for(let i=0;i<F.length;i++){const[,mot,fin]=/^(.*?)([^\p{L}\d\u0303ːˈˌ]*)$/u.exec(F[i])||[,F[i],''],o=W[i].replace(/[^\p{L}]+$/u,''),suite=(F[i+1]||'').replace(/[ˈˌ]/g,'');
-    if(/[^é]es?$/.test(o)&&o.length>3&&CONS.test(mot)&&(fin||!/^[aeiouyɛɔəøœɑ]/.test(suite)))F[i]=mot+'ə'+fin}
-  return F.join(' ').replace(/([ɑɔɛœ])\u0303(?=( ?[ˈˌ]?)(.|$))/gu,(m,v,_,c)=>v+'\u0303'+(/[pbm]/.test(c)?'m':/[tdszʃʒlʁ]/.test(c)?'n':'ŋ')).replace(/o(?=[ˈˌ]?[szdtkmnpbʁvlʃʒ])/g,'ɔ').replace(/ø(?=z)/g,'œ')}
 const wav=(a,hz)=>{const b=new DataView(new ArrayBuffer(44+a.length*2)),s=(p,x)=>[...x].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt()));s(0,'RIFF');b.setUint32(4,36+a.length*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,hz,true);b.setUint32(28,hz*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,a.length*2,true);
   let h=.01;for(const x of a)h=Math.max(h,Math.abs(x));const k=.9/h;a.forEach((x,i)=>b.setInt16(44+i*2,x*k*32767,true));return b.buffer};
-// Grosse voix joviale : un peu plus grave, un rythme chantant
-const dire=async t=>{const b=await pret(),p=accent(t,await phon(t,b)),I=[1,0];for(const c of p)if(IDS[c]!==undefined)I.push(IDS[c],0);I.push(2);const L=I.length,T=a=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),[a.length]);
-  const r=await b.s.run({input:new ort.Tensor('int64',BigInt64Array.from(I,BigInt),[1,L]),input_lengths:T([L]),scales:new ort.Tensor('float32',Float32Array.from([.8,.98,1]),[3]),sid:T([1])});return[wav(Object.values(r)[0].data,Math.round(22050*.93)),p]};
+// Voix naturelle, posée, sans accent forcé
+const dire=async t=>{const b=await pret(),p=await phon(t,b),I=[1,0];for(const c of p)if(IDS[c]!==undefined)I.push(IDS[c],0);I.push(2);const L=I.length,T=a=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),[a.length]);
+  const r=await b.s.run({input:new ort.Tensor('int64',BigInt64Array.from(I,BigInt),[1,L]),input_lengths:T([L]),scales:new ort.Tensor('float32',Float32Array.from([.667,1.06,.8]),[3]),sid:T([1])});return[wav(Object.values(r)[0].data,Math.round(22050*.98)),p]};
 let file=Promise.resolve(),garde=0;
 onmessage=({data:d})=>{if(d.stop){garde=d.n;return}file=file.then(async()=>{if(d.n<garde&&!d.prep)return postMessage({n:d.n,i:d.i,nul:1});try{if(d.chauffe){await pret();return postMessage({pret:1})}const[w,p]=await dire(d.t);postMessage({n:d.n,i:d.i,t:d.t,wav:w,p},[w])}catch(e){postMessage({n:d.n,i:d.i,err:String(e?.message||e)})}})};

@@ -37,7 +37,7 @@ if(cle){synchro();setInterval(()=>{if(!document.hidden)synchro()},5000);addEvent
 else ferme("Cette appli est privée. Ouvrez-la avec le lien que vous avez reçu.");
 // Mise à jour toute seule : si une nouvelle version est en ligne, la page se recharge dès que personne n'est en train de s'en servir
 const VERSION='@VERSION@';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
-const libre=()=>!document.querySelector('dialog[open]')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&Date.now()-touche>8000&&!Object.keys(E.p).length;
+const libre=()=>!window.__occupe&&!document.querySelector('dialog[open]')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&Date.now()-touche>8000&&!Object.keys(E.p).length;
 const maj=()=>{if(!neuve||!libre())return;try{if(sessionStorage.getItem('courses-maj')===neuve)return;sessionStorage.setItem('courses-maj',neuve)}catch{return}location.reload()};
 const voir=async()=>{if(document.hidden)return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'}),t=r.ok?(await r.text()).trim():'';neuve=/^[0-9a-f]{10}$/.test(t)&&t!==VERSION?t:null}catch{}maj()};
 voir();setInterval(voir,120000);setInterval(maj,5000);document.addEventListener('visibilitychange',voir);

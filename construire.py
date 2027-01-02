@@ -3,7 +3,7 @@ import hashlib, json
 from PIL import Image, ImageDraw
 lire = lambda f: open('src/' + f, encoding='utf8').read()
 page = lire('index.html')
-for marque, f in (('/*DONNEES*/', 'donnees.js'), ('/*RECETTES*/', 'recettes.js'), ('/*PHOTOS*/', 'photos.js'), ('/*MAISON*/', 'maison.js'), ('/*CHEF*/', 'chef.js')):
+for marque, f in (('/*DONNEES*/', 'donnees.js'), ('/*RECETTES*/', 'recettes.js'), ('/*PHOTOS*/', 'photos.js'), ('/*MAISON*/', 'maison.js'), ('/*CHEF*/', 'chef.js'), ('/*GEMINI*/', 'gemini.js')):
     assert page.count(marque) == 1, marque
     page = page.replace(marque, lire(f))
 version = hashlib.sha256(page.encode()).hexdigest()[:10]

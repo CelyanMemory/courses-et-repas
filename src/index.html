@@ -70,12 +70,14 @@ body:not([data-tab=assistant]) #scene{display:none}body[data-tab=assistant] #fab
 @keyframes halo{from{box-shadow:0 0 0 0 #1f9d57b0}to{box-shadow:0 0 0 22px #1f9d5700}}
 body:not([data-tab=assistant]) main{padding-bottom:112px}@media(max-width:760px){body:not([data-tab=assistant])>#toast{bottom:106px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gemcle a{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:12px;background:var(--tint);font-weight:600;color:var(--ink);text-decoration:none}#gemcle{background:var(--card);border-radius:16px;padding:14px 18px;display:grid;gap:10px}
 #proch{width:100%;text-align:left;background:#fff04a;border:4px solid #ff4326;border-radius:20px;padding:16px 20px;margin-bottom:14px;display:block;color:#31102b}#proch small{display:block;font-size:17px;color:#8f1f0e}#proch b{font:700 clamp(24px,3.4vw,36px)/1.15 Gabarito,Figtree,sans-serif}
 </style>
 <div id="scene"><button id="chef" class="idle" aria-label="Parler au chef"><i></i></button><span id="ilot"></span><span id="precharge"></span><p id="bulle" hidden></p><button id="cmic" >Parler avec le chef</button></div>
 <div class="sr"><p id="cvous"></p><p id="cdit" role="status"></p></div><button id="fab" aria-label="Parler avec le chef"></button>
 <main>
-<section id="assist" aria-label="Assistant"><button id="proch" data-act="prochain"><small></small><b></b></button><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div id="duo"><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><button id="adapt" data-act="adapter">Mettre à jour les repas selon nos aliments</button></div></section>
+<section id="assist" aria-label="Assistant"><button id="proch" data-act="prochain"><small></small><b></b></button><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div id="duo"><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><button id="adapt" data-act="adapter">Mettre à jour les repas selon nos aliments</button></div>
+<div id="gemcle" hidden><h3>Relier Gemini au chef</h3><p>Cette appli a besoin de sa propre clé gratuite. Créez-la chez Google, copiez-la, puis collez-la ici une seule fois : elle servira sur tous vos appareils.</p><p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Créer la clé chez Google</a></p><form id="gemform" class="put"><input id="gemk" type="password" aria-label="Clé Gemini" placeholder="Collez la clé ici" autocomplete="off" spellcheck="false" required style="flex:1 1 220px;width:auto"><button class="go">Relier</button></form></div></section>
 <section id="plan" aria-label="Planning"><div class="head"><h2 id="wk">Semaine</h2>
 <button class="bare" data-act="week" data-v="0">Cette semaine</button><button data-act="week" data-v="-1" aria-label="Semaine précédente">←</button><button data-act="week" data-v="1" aria-label="Semaine suivante">→</button></div>
 <div id="days"></div></section>
@@ -223,7 +225,7 @@ function note(t){$('note').textContent=t||'';$('note').hidden=!t}
 function toast(t,u,l){undo=u||null;const e=$('toast');e.firstElementChild.textContent=t;e.lastElementChild.textContent=l||'Annuler';e.lastElementChild.hidden=!u;try{e.hidePopover()}catch{}(document.querySelector('dialog[open]')||document.body).append(e);e.showPopover?.();clearTimeout(tt);tt=setTimeout(()=>{try{e.hidePopover()}catch{}},6000)}
 
 /* planning et liste */
-function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[nd,ns]=nextMeal(),nk=nextKey();
+function draw(){dessineCle();drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[nd,ns]=nextMeal(),nk=nextKey();
   $('openai').textContent='Que faire à manger '+(nd?'demain midi':ns==='midi'?'à midi':'ce soir')+' ?';
   const pm=meals[nk];$('proch').firstChild.textContent='Prochain repas : '+(nd?'demain midi':ns==='midi'?'à midi':'ce soir');$('proch').lastChild.textContent=pm?pm.title:'Rien de prévu, appuyez pour choisir';
   $('wk').textContent='Du '+dl(week,{day:'numeric',month:week.getMonth()===e.getMonth()?undefined:'long'})+' au '+dl(e,{day:'numeric',month:'long'});
@@ -427,7 +429,7 @@ function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fi
   $('pnum').textContent=fin?'':i?`Étape ${i} sur ${n}`:'Pour commencer';$('ptxt').textContent=fin?"C'est prêt, bon appétit !":i?P.r.etapes[i-1]:'Sors tous les ingrédients.'+(P.r.ppl?' C\'est pour '+P.r.ppl+(P.r.ppl>1?' personnes.':' personne.'):'');
   $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${dose(x,P.r)?', '+esc(dose(x,P.r)):''}</label></li>`).join('');
   $('padu').hidden=!i||fin||!DANGER.test(P.r.etapes[i-1]);$('pprec').disabled=!i;$('psuiv').textContent=fin?'Terminer':i===n?"J'ai fini":i?'Suivant':'Commencer';$('pzone').scrollTop=0;parler()}
-function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){const{r,k}=P,voix=micOn;$('pdlg').close();debloquer();veut=voix;tendre();tab('assistant');bilan(k,r);return}P.i=Math.max(0,P.i+d);dessinePas()}
+function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){const{r,k}=P,voix=micOn;$('pdlg').close();tab('assistant');if(voix)lancer('bilan',k,r);else{debloquer();bilan(k,r)};return}P.i=Math.max(0,P.i+d);dessinePas()}
 /* Écoute continue faite sur l'appareil (dossier voix/) : pas celle d'Android, qui bipe à chaque relance */
 let vmod=null,ecoute=null,micOn=false;
 const MOTS=['suivant','suivante','précédent','répète'],pmsg=t=>{$('pvmsg').textContent=t||'';$('pvmsg').hidden=!t};
@@ -540,13 +542,14 @@ const setPrefs=p=>{if(p){if(document.activeElement!==$('avoid'))$('avoid').value
 
 const part=new URLSearchParams(location.search),recu=['titre','texte','lien'].map(k=>part.get(k)).filter(Boolean).join('\n');if(location.search)history.replaceState(null,'',location.pathname+location.hash);
 /*CHEF*/
+/*GEMINI*/
 async function start(s){if(s?.week){week=from(s.week);ings=s.ings||[];recs=s.recs||[];$('newitem').value=s.item||'';$('ing').value=s.ing||''}
   tab(s?.tab||'assistant');draw();if(recu){tab('recettes');ouvreImport(recu)}if(s?.ai)openAI(s.target);
   let day=iso(new Date()),nk0=nextKey();setInterval(()=>{rappel();const k=nextKey();if(k!==nk0){nk0=k;draw()}const n=iso(new Date());if(n!==day){const cw=iso(week)===iso(plus(from(day),-((from(day).getDay()+6)%7)));day=n;if(cw)week=monday();draw()}},60000);
   const tm=setTimeout(()=>note("Les données n'arrivent pas encore. Vérifiez la connexion."),10000);
   db=window.__db;poser();flaner();setTimeout(()=>{if(!veut&&!mode)bulle('Touchez-moi pour me parler !');setTimeout(()=>bulle(''),9000);setTimeout(rappel,2500)},1500);
   const got=new Set(),sub=(c,f)=>db.collection(c).onSnapshot(q=>{f(Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(!q.metadata.fromCache){got.add(c);if(got.size===4){if(!ready){ready=true;try{if(!localStorage.getItem('courses-auto')){Object.values(meals).forEach(retenir);localStorage.setItem('courses-auto','1')}}catch{}}clearTimeout(tm);note('')}}draw()},()=>{clearTimeout(tm);note("La connexion aux données est coupée. Rechargez la page.")});
-  sub('meals',v=>meals=v);sub('items',v=>items=v);sub('foods',v=>foods=v);sub('recipes',v=>recipes=v);db.collection('settings').onSnapshot(q=>{photos={};q.docs.forEach(d=>{if(d.id.startsWith('ph-'))photos[d.id.slice(3)]=d.data().d;if(d.id==='categories')cats=d.data().liste||[];if(d.id==='bilan')bilans=d.data().fait||{}});draw()},()=>{});db.doc('settings/ia').onSnapshot(d=>{if(d.exists)setPrefs(d.data())},()=>{})}
+  sub('meals',v=>meals=v);sub('items',v=>items=v);sub('foods',v=>foods=v);sub('recipes',v=>recipes=v);db.collection('settings').onSnapshot(q=>{photos={};cleG='';q.docs.forEach(d=>{if(d.id.startsWith('ph-'))photos[d.id.slice(3)]=d.data().d;if(d.id==='categories')cats=d.data().liste||[];if(d.id==='gemini')cleG=String(d.data().k||'');if(d.id==='bilan')bilans=d.data().fait||{}});draw();dessineCle()},()=>{});db.doc('settings/ia').onSnapshot(d=>{if(d.exists)setPrefs(d.data())},()=>{})}
 if(window.__ouvert)start();
 }
 </script></body></html>
