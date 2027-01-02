@@ -84,7 +84,7 @@ async function tendre(){if(!veut||G||oreille||P||document.hidden)return;const e=
     e.pret=true;etatMic();veiller()}
   catch(x){if(fini())return;veut=false;sourd();toast(x?.name==='NotAllowedError'||x?.name==='NotFoundError'?"Le chef ne vous entend pas : autorisez le micro pour cette appli.":"Le chef n'arrive pas à écouter. La première fois, il faut Internet.")}}
 function ouvrir(t,choix){venir();const d=t?dire(t,{choix}):Promise.resolve();return d}
-function parlerAuChef(){if(veut)return finir(true);const k=rappelK;rappelK='';k&&meals[k]?lancer('bilan',k,meals[k]):lancer('libre')}
+function parlerAuChef(e){if(G?.parole&&e?.currentTarget!==$('cmic')){G.couper();G.muetJ=true;G.libreA=0;return}if(veut)return finir(true);const k=rappelK;rappelK='';k&&meals[k]?lancer('bilan',k,meals[k]):lancer('libre')}
 function finir(doux){veut=false;mode='';guide=false;attente=null;coupe=0;raccrocher();sourd();taire();parle=0;muet=false;$('cvous').textContent='';flaner()}
 
 /* Repas */
