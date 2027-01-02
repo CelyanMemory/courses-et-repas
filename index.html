@@ -3,6 +3,7 @@
 <title>Courses et repas</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#4a1740">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Courses et repas">
@@ -11,8 +12,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#24101f);--card:light-dark(#fff,#361a30);--ink:light-dark(#31102b,#fff3d1);--soft:light-dark(#6d4a66,#d3b5c9);--line:light-dark(#ecdfe9,#573350);--top:light-dark(#4a1740,#170913);--red:light-dark(#d4301c,#ff7a5c);--onred:light-dark(#fff,#2a0d08);--tint:light-dark(#fff3c4,#4a2842)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:light-dark(#ffd84d,#24101f);--card:light-dark(#fff,#361a30);--ink:light-dark(#31102b,#fff3d1);--soft:light-dark(#6d4a66,#d3b5c9);--line:light-dark(#ecdfe9,#573350);--top:light-dark(#4a1740,#170913);--red:light-dark(#d4301c,#ff7a5c);--onred:light-dark(#fff,#2a0d08);--tint:light-dark(#fff3c4,#4a2842)}
+/* Toujours les mêmes couleurs, même si la tablette est en mode sombre */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;font-weight:700;line-height:1.1;margin:0}
@@ -27,16 +28,16 @@ label{font-weight:600;display:block}p{margin:0}
 <style>
 header{background:var(--top);color:#fff3d1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(16px,2.5vw)}
 header h1{font-size:clamp(25px,3.4vw,36px);flex:1 1 auto}
-#tabs{display:flex;gap:8px}#tabs button{background:#ffffff22;color:#fff3d1;min-width:130px}#tabs button[aria-pressed=true]{background:#ffd84d;color:#31102b}#note{padding:10px max(16px,2.5vw);background:var(--tint);font-weight:600}
-@media(max-width:560px){#tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}#tabs button{min-width:0;padding:8px 10px}}
+#tabs{display:flex;gap:8px}#tabs button{background:#ffffff22;color:#fff3d1;min-width:112px}#tabs button[aria-pressed=true]{background:#ffd84d;color:#31102b}#note{padding:10px max(16px,2.5vw);background:var(--tint);font-weight:600}
+@media(max-width:760px){#tabs{width:100%;display:grid;grid-template-columns:repeat(6,1fr)}#tabs button{min-width:0;padding:8px 6px;grid-column:span 2}#tabs button:nth-child(n+4){grid-column:span 3}}
 </style>
 <header><h1>Courses et repas</h1>
-<div id="tabs"><button data-act="tab" data-v="plan" aria-pressed="true">Planning</button><button data-act="tab" data-v="list" aria-pressed="false">Courses</button><button data-act="tab" data-v="recettes" aria-pressed="false">Mes recettes</button><button data-act="tab" data-v="aliments" aria-pressed="false">Mes aliments</button></div>
+<div id="tabs"><button data-act="tab" data-v="assistant" aria-pressed="true">Assistant</button><button data-act="tab" data-v="plan" aria-pressed="false">Planning</button><button data-act="tab" data-v="list" aria-pressed="false">Courses</button><button data-act="tab" data-v="recettes" aria-pressed="false">Mes recettes</button><button data-act="tab" data-v="aliments" aria-pressed="false">Mes aliments</button></div>
 </header>
 <p id="note" role="status" hidden></p>
 <p id="hors" role="status" style="padding:10px max(16px,2.5vw);background:var(--tint);font-weight:600" hidden></p>
 <style>
-main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=plan] #plan,body[data-tab=list] #list,body[data-tab=recettes] #recettes,body[data-tab=aliments] #aliments{display:block}
+main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=assistant] #assist,body[data-tab=plan] #plan,body[data-tab=list] #list,body[data-tab=recettes] #recettes,body[data-tab=aliments] #aliments{display:block}
 #aliments{max-width:1100px;margin:auto;background:var(--card);border-radius:20px;padding:18px}#aliments>p{color:var(--soft)}
 #openai{width:100%;min-height:84px;border-radius:20px;font:700 clamp(24px,3.4vw,36px)/1.1 Gabarito,Figtree,sans-serif;margin-bottom:14px}
 #duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:14px}#duo button{min-height:54px;font-size:18px;background:var(--card)}
@@ -46,22 +47,42 @@ main{padding:18px max(16px,2.5vw) 28px}main>section{display:none}body[data-tab=p
 .day{display:grid;grid-template-columns:clamp(74px,13vw,112px) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
 .day h3{font-size:clamp(15px,2.6vw,22px);align-self:center}.day h3 span{display:block;font:400 15px Figtree,sans-serif}
 .day.now h3{color:#ffe36b;padding:9px 0;text-align:center}
-.slot{background:var(--card);border-radius:14px;min-height:clamp(74px,calc((100dvh - 330px)/7 - 8px),150px);padding:10px 14px;font-size:clamp(16px,2.3vw,20px);text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.slot{background:var(--card);border-radius:14px;min-height:clamp(74px,calc((100dvh - 190px)/7 - 8px),150px);padding:10px 14px;font-size:clamp(16px,2.3vw,20px);text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .day.now{--jour:light-dark(#4a1740,#7a3468);background:var(--jour);border-radius:12px;box-shadow:0 0 0 4px var(--jour)}.day.now .slot.empty:not(.next),.day.now .slot.empty:not(.next) small{color:#fff3d1;border-color:#fff3d180}
 .slot.past{background:light-dark(#c9ae52,#1b0b17);color:light-dark(#4f3b16,#a98fa1);font-weight:400}.slot.past:not(.empty) .t{text-decoration:line-through;text-decoration-thickness:2px}.slot.past.empty{background:none;opacity:.6}
 .slot.next,.slot.next.empty{background:#fff04a;color:#31102b;border:4px solid #ff4326;font-weight:700;box-shadow:0 0 18px #ffe94a}.slot.slot.next small{color:#8f1f0e;font-weight:700}
 .slot small{font-size:15px;font-weight:400;color:var(--soft)}
 .slot.empty{background:none;border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);font-weight:400}.slot.empty small{color:var(--ink)}
-@media(min-width:960px){#days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.day{grid-template-columns:minmax(0,1fr);grid-template-rows:64px 1fr 1fr}.day h3{text-align:center;font-size:21px}.slot{min-height:max(150px,calc((100dvh - 372px)/2));font-size:18px;justify-content:flex-start;padding:14px 12px}.slot small{margin-bottom:6px}}
+@media(min-width:960px){#days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.day{grid-template-columns:minmax(0,1fr);grid-template-rows:64px 1fr 1fr}.day h3{text-align:center;font-size:21px}.slot{min-height:max(150px,calc((100dvh - 262px)/2));font-size:18px;justify-content:flex-start;padding:14px 12px}.slot small{margin-bottom:6px}}
 </style>
+<style>
+body:not([data-tab=assistant]) #scene{display:none}body[data-tab=assistant] #fab{display:none}#scene{position:relative;height:clamp(230px,44dvh,420px);overflow:hidden;background:#f6dfae url(img/cuisine.webp) 50% 0/auto 100%;--u:calc(clamp(230px,44dvh,420px)/9.6)}
+#chef{position:absolute;left:calc(50% - var(--u)*2.3);bottom:calc(var(--u)*.85);width:calc(var(--u)*4.6);height:calc(var(--u)*7.4);padding:0;border-radius:18px;background:none;min-height:0}
+#chef i{position:absolute;inset:0;background:url(img/chef-idle.webp) 0 0/1200% 100% no-repeat;animation:bande 3.6s steps(12,jump-none) infinite;filter:drop-shadow(0 2px 3px #0005)}
+#chef.walk i{background-image:url(img/chef-walk.webp);animation-duration:1.15s}#chef.talk i{background-image:url(img/chef-talk.webp);animation-duration:2.2s}#chef.cook i{background-image:url(img/chef-cook.webp);animation-duration:2.4s}#chef.g i{transform:scaleX(-1)}
+@keyframes bande{to{background-position:100% 0}}
+#precharge{position:absolute;width:0;height:0;overflow:hidden;background:url(img/chef-walk.webp),url(img/chef-talk.webp),url(img/chef-cook.webp)}
+#ilot{position:absolute;left:calc(50% + var(--u)*1.7);bottom:0;width:calc(var(--u)*7.4);height:calc(var(--u)*5.2);background:url(img/ilot.webp) 0 0/100% 100%;pointer-events:none}
+#cmic{position:absolute;left:max(12px,2.5vw);bottom:12px;background:#d4301c;color:#fff;box-shadow:0 3px 10px #0005;min-height:50px;font-size:18px;padding:8px 20px;z-index:2}#scene.ecoute #cmic{background:#1f7a45}#scene.ecoute #chef::before{content:"";position:absolute;left:50%;top:30%;width:70%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#ffffffb0;animation:echo 1.8s ease-out infinite}
+@keyframes echo{from{opacity:.8;scale:.5}to{opacity:0;scale:1.7}}
+#bulle{position:absolute;left:max(12px,2.5vw);top:12px;max-width:min(60%,420px);background:#fff;color:#31102b;border-radius:14px;padding:8px 14px;font-weight:600;box-shadow:0 2px 8px #0003}
+#fab{position:fixed;right:18px;bottom:18px;z-index:5;width:78px;height:78px;padding:0;border-radius:50%;background:#fff url(img/chef-tete.webp) 50% 40%/88% no-repeat;border:4px solid #d4301c;box-shadow:0 4px 14px #0006}#fab.ecoute{border-color:#1f9d57;animation:halo 1.6s ease-out infinite}#fab.attend{opacity:.7}#fab.q::after{content:"?";position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:#d4301c;color:#fff;font:700 18px/28px Gabarito,sans-serif}
+@keyframes halo{from{box-shadow:0 0 0 0 #1f9d57b0}to{box-shadow:0 0 0 22px #1f9d5700}}
+body:not([data-tab=assistant]) main{padding-bottom:112px}@media(max-width:760px){body:not([data-tab=assistant])>#toast{bottom:106px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#proch{width:100%;text-align:left;background:#fff04a;border:4px solid #ff4326;border-radius:20px;padding:16px 20px;margin-bottom:14px;display:block;color:#31102b}#proch small{display:block;font-size:17px;color:#8f1f0e}#proch b{font:700 clamp(24px,3.4vw,36px)/1.15 Gabarito,Figtree,sans-serif}
+</style>
+<div id="scene"><button id="chef" class="idle" aria-label="Parler au chef"><i></i></button><span id="ilot"></span><span id="precharge"></span><p id="bulle" hidden></p><button id="cmic" >Parler avec le chef</button></div>
+<div class="sr"><p id="cvous"></p><p id="cdit" role="status"></p></div><button id="fab" aria-label="Parler avec le chef"></button>
 <main>
-<section id="plan" aria-label="Planning"><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div id="duo"><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><button id="adapt" data-act="adapter">Mettre à jour les repas selon nos aliments</button></div><div class="head"><h2 id="wk">Semaine</h2>
+<section id="assist" aria-label="Assistant"><button id="proch" data-act="prochain"><small></small><b></b></button><button class="go" id="openai" data-act="ai">Que faire à manger ?</button><div id="duo"><button id="opensem" data-act="semaine">Préparer les repas de la semaine</button><button id="adapt" data-act="adapter">Mettre à jour les repas selon nos aliments</button></div></section>
+<section id="plan" aria-label="Planning"><div class="head"><h2 id="wk">Semaine</h2>
 <button class="bare" data-act="week" data-v="0">Cette semaine</button><button data-act="week" data-v="-1" aria-label="Semaine précédente">←</button><button data-act="week" data-v="1" aria-label="Semaine suivante">→</button></div>
 <div id="days"></div></section>
 <style>
 #list{max-width:900px;margin:auto;background:var(--card);border-radius:20px;padding:18px}
 #recettes{max-width:900px;margin:auto;background:var(--card);border-radius:20px;padding:18px}#saved{display:grid;gap:14px}
-#add{display:flex;gap:8px}#add input{flex:1}
+#maliste{width:100%;min-height:60px;font-size:20px;margin-bottom:14px}#add{display:flex;gap:8px}#add input{flex:1}
 #drive,#envoi{border-top:2px solid var(--line);margin-top:20px;padding-top:16px}#drive h3,#envoi h3{font-size:20px;margin-bottom:6px}#drive a,#envoi a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:12px;background:var(--tint);font-weight:600;color:var(--ink);text-decoration:none}#envoi #wa,#drive a[data-act]{background:var(--red);color:var(--onred)}
 #items h3{font-size:16px;margin:18px 0 2px;color:var(--red)}
 .it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
@@ -71,6 +92,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red);ma
 .void{padding:26px 4px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 </style>
 <section id="list" aria-label="Liste de courses"><div class="head"><h2>Liste de courses</h2><span id="count"></span></div>
+<button class="go" data-act="maliste" id="maliste">Préparer ma liste avec le chef</button>
 <form id="add"><input id="newitem" aria-label="Article à ajouter" placeholder="Ex. 6 œufs, lait, tomates" autocomplete="off" enterkeyhint="done"><button class="go">Ajouter</button></form>
 <div id="sugg" hidden></div><div id="items"></div><div class="row"><button data-act="clear" id="clear">Retirer les articles cochés</button><button data-act="adapter">J'ai fait les courses : mettre à jour les repas</button><button data-act="vider" id="vider">Vider toute la liste</button></div>
 <div id="envoi"><h3>Envoyer la liste</h3><p>Choisissez votre propre nom dans WhatsApp pour l'avoir sur votre téléphone, ou quelqu'un de la famille.</p>
@@ -85,7 +107,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red);ma
 <div class="two" id="rtools"><label>Chercher<input id="rq" type="search" placeholder="Nom ou ingrédient" autocomplete="off"></label><label>Trier par<select id="rtri"><option value="">Nom, de A à Z</option><option value="recent">Ajoutées récemment</option><option value="rapide">Les plus rapides</option></select></label></div>
 <label class="chk" id="miss2w" hidden><input type="checkbox" id="miss2" checked>Mettre aussi les ingrédients manquants dans la liste</label>
 <div id="saved"></div></section>
-<section id="aliments" aria-label="Mes aliments"><div class="head"><h2>Mes aliments</h2><span class="pn"></span></div><p>Cochez ce que vous avez à la maison, décochez quand il n'y en a plus. Quand vous cochez un de ces aliments dans la liste de courses, il se coche ici tout seul.</p>
+<section id="aliments" aria-label="Mes aliments"><div class="head"><h2>Mes aliments</h2><span class="pn"></span></div><p>Cochez ce que vous avez à la maison, décochez quand il n'y en a plus, ou dites-le au chef. Quand vous cochez un de ces aliments dans la liste de courses, il se coche ici tout seul.</p>
 <form class="addf"><label for="ing4">Ajouter un autre aliment</label><div class="put"><input id="ing4" placeholder="Ex. pois cassés, boudin" autocomplete="off" enterkeyhint="done"><button class="go">Ajouter</button></div></form><div class="pan"></div></section>
 </main>
 <style>
@@ -213,7 +235,7 @@ window.__db=db;window.__ouvert=!!cle;
 if(cle){synchro();setInterval(()=>{if(!document.hidden)synchro()},5000);addEventListener('online',synchro);document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchro()})}
 else ferme("Cette appli est privée. Ouvrez-la avec le lien que vous avez reçu.");
 // Mise à jour toute seule : si une nouvelle version est en ligne, la page se recharge dès que personne n'est en train de s'en servir
-const VERSION='e9cfa4091c';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
+const VERSION='9d646599f9';let neuve=null,touche=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=Date.now()},true));
 const libre=()=>!document.querySelector('dialog[open]')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&Date.now()-touche>8000&&!Object.keys(E.p).length;
 const maj=()=>{if(!neuve||!libre())return;try{if(sessionStorage.getItem('courses-maj')===neuve)return;sessionStorage.setItem('courses-maj',neuve)}catch{return}location.reload()};
 const voir=async()=>{if(document.hidden)return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'}),t=r.ok?(await r.text()).trim():'';neuve=/^[0-9a-f]{10}$/.test(t)&&t!==VERSION?t:null}catch{}maj()};
@@ -248,6 +270,7 @@ function toast(t,u,l){undo=u||null;const e=$('toast');e.firstElementChild.textCo
 /* planning et liste */
 function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[nd,ns]=nextMeal(),nk=nextKey();
   $('openai').textContent='Que faire à manger '+(nd?'demain midi':ns==='midi'?'à midi':'ce soir')+' ?';
+  const pm=meals[nk];$('proch').firstChild.textContent='Prochain repas : '+(nd?'demain midi':ns==='midi'?'à midi':'ce soir');$('proch').lastChild.textContent=pm?pm.title:'Rien de prévu, appuyez pour choisir';
   $('wk').textContent='Du '+dl(week,{day:'numeric',month:week.getMonth()===e.getMonth()?undefined:'long'})+' au '+dl(e,{day:'numeric',month:'long'});
   $('days').innerHTML=J.map((n,i)=>{const d=plus(week,i),k=iso(d);return`<div class="day${k===t?' now':''}"><h3>${n}<span>${dl(d,{day:'numeric',month:'short'})}</span></h3>${['midi','soir'].map(s=>{const m=meals[k+'_'+s],q=k+'_'+s,e=q===nk?' next':q<nk?' past':'';return`<button class="slot${m?'':' empty'}${e}" data-act="slot" data-v="${k}_${s}" aria-label="${n} ${s}${e===' next'?', prochain repas':e?', passé':''}${m?' : '+esc(m.title):', ajouter un repas'}"><small>${SL[s]}${e===' next'?' · prochain repas':''}</small><span class="t">${m?esc(m.title):'Ajouter'}</span></button>`}).join('')}</div>`}).join('');
   const L=Object.entries(items).sort((a,b)=>(a[1].at||0)-(b[1].at||0)),left=L.filter(x=>!x[1].done).length;
@@ -258,13 +281,13 @@ function draw(){drawFoods();drawSaved();const t=iso(new Date()),e=plus(week,6),[
 const fid=s=>norm(s).replace(/^\d+\s*/,'').split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,''):w).join('-').slice(0,60);
 const CAT={'Fruits et légumes':'Tomates,Salade,Carottes,Courgettes,Aubergines,Poivrons,Oignons,Ail,Échalotes,Pommes de terre,Champignons,Haricots verts,Épinards,Brocoli,Chou-fleur,Poireaux,Courge,Concombre,Avocat,Citrons,Pommes,Bananes','Viande et poisson':'Poulet,Bœuf haché,Steaks hachés,Steaks,Bœuf à mijoter,Porc,Dinde,Saucisses,Merguez,Jambon,Lardons,Saumon,Poisson blanc,Crevettes','Frais':'Œufs,Lait,Beurre,Crème fraîche,Yaourts,Fromage râpé,Mozzarella,Parmesan,Fromage de chèvre,Feta,Pâte feuilletée,Pâte brisée','Boulangerie':'Pain,Pain de mie,Tortillas','Épicerie':'Pâtes,Riz,Semoule,Lentilles,Pois chiches,Haricots rouges,Quinoa,Farine,Sucre,Huile d’olive,Vinaigre,Moutarde,Sauce tomate,Tomates pelées,Thon en boîte,Maïs,Olives,Lait de coco,Bouillon cube,Herbes de Provence,Curry,Chocolat','Surgelés':'Légumes surgelés,Frites surgelées,Poisson pané surgelé'};
 const BASE={};Object.entries(CAT).forEach(([r,s])=>s.split(',').forEach(n=>{BASE[fid(n)]={name:n,rayon:r}}));
-const allFoods=()=>({...BASE,...foods}),foodNames=v=>Object.values(allFoods()).filter(x=>x.on===v).map(x=>x.name);
-function setFood(id,on){const f=foods[id]||BASE[id];if(f)put('foods',id,{...f,on})}
+const allFoods=()=>({...BASE,...MAIS,...foods}),foodNames=v=>Object.values(allFoods()).filter(x=>x.on===v).map(x=>x.name);
+function setFood(id,on){const f=foods[id]||BASE[id]||MAIS[id];if(f)put('foods',id,{...f,on})}
 function addFood(name){name=String(name).trim().slice(0,80);const id=fid(name);if(!id)return;if(allFoods()[id])setFood(id,true);else put('foods',id,{name:name[0].toUpperCase()+name.slice(1),rayon:rayon(name),on:true,c:true})}
 function toBuy(){const L=new Set(Object.values(items).filter(x=>!x.done).map(x=>fid(x.name)));return Object.entries(foods).filter(([id,x])=>x.on===false&&!L.has(id))}
 function drawFoods(){const E=Object.entries(allFoods()),n=E.filter(x=>x[1].on).length,ae=document.activeElement,f=ae?.dataset?.f,p=f&&ae.closest('.pan');
   const h=R.map(r=>{const g=E.filter(x=>(R.includes(x[1].rayon)?x[1].rayon:'Divers')===r);return g.length?`<h3>${r}</h3><div class="fds">`+g.map(([id,x])=>`<div class="fd"><label><input type="checkbox" data-f="${esc(id)}"${x.on?' checked':''}>${esc(x.name)}</label>${x.c&&!x.on?`<button type="button" class="bare" data-act="delfood" data-v="${esc(id)}" aria-label="Retirer ${esc(x.name)} du choix">✕</button>`:''}</div>`).join('')+'</div>':''}).join('');
-  document.querySelectorAll('.pan').forEach(e=>{e.innerHTML=h});document.querySelectorAll('.pn').forEach(e=>{e.textContent=n?n+(n>1?' cochés':' coché'):'rien de coché'});
+  document.querySelectorAll('.pan').forEach(e=>{e.innerHTML=h;if(e.closest('dialog'))e.querySelectorAll('h3').forEach(x=>{if(/^Maison/.test(x.textContent)){x.nextElementSibling.remove();x.remove()}})});document.querySelectorAll('.pn').forEach(e=>{e.textContent=n?n+(n>1?' cochés':' coché'):'rien de coché'});
   if(p)p.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});
   const B=toBuy();$('sugg').hidden=!B.length;$('sugg').innerHTML=B.length?`<h3>Il n'y en a plus, à racheter ?</h3><div class="fds">${B.map(([id,x])=>`<div class="fd"><button data-act="buy" data-v="${esc(id)}" aria-label="Ajouter ${esc(x.name)} à la liste">+ ${esc(x.name)}</button><button class="bare" data-act="nobuy" data-v="${esc(id)}" aria-label="Ne pas racheter ${esc(x.name)}">✕</button></div>`).join('')}</div>${B.length>1?'<div class="row"><button class="go" data-act="buyall">Tout ajouter à la liste</button></div>':''}`:''}
 
@@ -502,6 +525,64 @@ Pain de mie:tranche:20:paquet:paquets
 Curry:c. à s.:10:pot:pots
 Herbes de Provence:c. à s.:10:pot:pots
 Moutarde:c. à s.:20:pot:pots`.split('\n').forEach(l=>{const[n,u,t,a,b]=l.split(':');PAQ[fid(n)]={u,t:+t,a,b}});
+/* Produits du quotidien, hors recettes : nom | rayon | façon d'acheter (au singulier, au pluriel) | autres façons de le dire.
+   Sans quantité dite, on note un paquet : « ajoute des graines de café » donne un sac de 1 kg. */
+const MAISON=`Café en grains|Épicerie|sac de 1 kg|sacs de 1 kg|graines de café,grains de café,café en graines,café
+Café moulu|Épicerie|paquet|paquets|café moulu
+Thé|Épicerie|boîte|boîtes|sachets de thé
+Sel|Épicerie|boîte|boîtes|
+Poivre|Épicerie|pot|pots|
+Huile de tournesol|Épicerie|bouteille|bouteilles|huile de friture
+Ketchup|Épicerie|flacon|flacons|
+Mayonnaise|Épicerie|pot|pots|
+Confiture|Épicerie|pot|pots|
+Miel|Épicerie|pot|pots|
+Pâte à tartiner|Épicerie|pot|pots|nutella
+Céréales|Épicerie|paquet|paquets|
+Biscuits|Épicerie|paquet|paquets|gâteaux
+Chips|Épicerie|paquet|paquets|
+Petits pois|Épicerie|boîte|boîtes|
+Compote|Épicerie|paquet|paquets|compotes
+Eau|Boissons|pack|packs|bouteilles d'eau,pack d'eau
+Jus d'orange|Boissons|bouteille|bouteilles|jus de fruit
+Sirop|Boissons|bouteille|bouteilles|
+Coca|Boissons|bouteille|bouteilles|
+Bière|Boissons|pack|packs|
+Vin|Boissons|bouteille|bouteilles|
+Pizza|Surgelés|pizza|pizzas|
+Glace|Surgelés|boîte|boîtes|glaces
+Lessive|Maison et hygiène|bidon|bidons|
+Adoucissant|Maison et hygiène|bidon|bidons|
+Papier toilette|Maison et hygiène|paquet|paquets|papier wc,pq
+Essuie-tout|Maison et hygiène|paquet|paquets|essuie tout,sopalin
+Liquide vaisselle|Maison et hygiène|flacon|flacons|produit vaisselle,produit à vaisselle
+Pastilles lave-vaisselle|Maison et hygiène|boîte|boîtes|tablettes lave vaisselle,produit lave vaisselle
+Éponges|Maison et hygiène|paquet|paquets|
+Sacs poubelle|Maison et hygiène|rouleau|rouleaux|
+Eau de Javel|Maison et hygiène|bouteille|bouteilles|javel
+Nettoyant ménager|Maison et hygiène|flacon|flacons|produit ménager,produit pour le sol,nettoyant
+Papier aluminium|Maison et hygiène|rouleau|rouleaux|aluminium
+Film alimentaire|Maison et hygiène|rouleau|rouleaux|
+Papier cuisson|Maison et hygiène|rouleau|rouleaux|
+Mouchoirs|Maison et hygiène|paquet|paquets|
+Savon|Maison et hygiène|flacon|flacons|
+Gel douche|Maison et hygiène|flacon|flacons|
+Shampooing|Maison et hygiène|flacon|flacons|shampoing
+Dentifrice|Maison et hygiène|tube|tubes|
+Brosses à dents|Maison et hygiène|paquet|paquets|
+Déodorant|Maison et hygiène|flacon|flacons|dé odorant
+Rasoirs|Maison et hygiène|paquet|paquets|
+Coton|Maison et hygiène|paquet|paquets|
+Lingettes|Maison et hygiène|paquet|paquets|
+Croquettes|Maison et hygiène|sac|sacs|
+Litière|Maison et hygiène|sac|sacs|
+Piles|Maison et hygiène|paquet|paquets|
+Ampoules|Maison et hygiène|boîte|boîtes|`.split('\n').map(l=>{const[n,r,a,b,d]=l.split('|');return{n,r,a,b,d:d?d.split(','):[]}});
+const MAIS={},DEFAUT={};MAISON.forEach(x=>{const i=fid(x.n);MAIS[i]={name:x.n,rayon:x.r};DEFAUT[i]=x});
+/* Autres façons de dire les aliments du choix, et mots que le moteur vocal entend à la place d'un mot qu'il ne connaît pas */
+const AUTRES={'Crème fraîche':'crème','Fromage râpé':'râpé,gruyère,emmental,gruyère râpé','Pommes de terre':'patates','Bœuf haché':'viande hachée','Steaks hachés':'steak haché','Thon en boîte':'thon','Fromage de chèvre':'chèvre','Huile d’olive':'huile','Bouillon cube':'bouillon,cubes de bouillon','Brocoli':'broc colis','Mozzarella':'mozart et là','Feta':'fêta','Tortillas':'tort il y a','Curry':'curie','Courge':'courges,potiron','Tomates pelées':'tomates pelés','Pois chiches':'pois chiche','Bœuf à mijoter':'bœuf à mijoté,bœuf','Légumes surgelés':'légumes','Frites surgelées':'frites','Poisson pané surgelé':'poisson pané','Poisson blanc':'poisson','Pain de mie':'pain de mie','Haricots rouges':'haricots rouges','Yaourts':'yaourt','Saucisses':'saucisse','Pâtes':'spaghetti'};
+
+MAISON.forEach(x=>{PAQ[fid(x.n)]={u:'',t:1,a:x.a,b:x.b}});
 const PIECE={carotte:100,oignon:110,tomate:130,courgette:200};/* grammes par légume, pour parler en kilos au-delà de 6 */
 const fr=n=>String(n).replace('.',','),poids=g=>{const c=Math.ceil(g/50-.3)*50;return c>=1000?fr(Math.ceil(g/100-.3)/10)+' kg':Math.max(50,c)+' g'};
 function achat(name,qty){const id=fid(name),une=q=>{const m=/^([\d.,]+)\s*(.*)$/.exec(q.trim());if(!m)return q;const n=+m[1].replace(',','.'),u=m[2].trim(),p=PAQ[id];
@@ -577,7 +658,7 @@ function ask(){takeIng();const have=[...foodNames(true),...ings];
   l.forEach(x=>{x.ppl=+$('ppl').value||2});recs=l;deja.push(...l.map(x=>x.titre));drawRecs();aimsg(!l.length&&$('stk').value?(have.length?"Aucune recette possible uniquement avec vos aliments cochés. Cochez-en d'autres, ou autorisez les achats.":"Cochez d'abord les aliments que vous avez, plus haut dans « Nos aliments »."):!l.length?"Aucune recette ne correspond à ces choix. Essayez avec moins de critères.":$('avoid').value.trim()?"En cas d'allergie, vérifiez toujours les étiquettes des produits.":'');if(l.length)$('missw').scrollIntoView({block:'start'});
   $('ask').textContent=recs.length?"Proposer d'autres recettes":'Proposer des recettes'}
 function openAI(t){target=t||'';$('ait').textContent=t?`Idées pour ${dayname(t.split('_')[0]).toLowerCase()} ${t.split('_')[1]}`:'Idées de recettes';chips();drawRecs();$('aidlg').showModal()}
-function tab(v){document.body.dataset.tab=v;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function tab(v){document.body.dataset.tab=v;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v==='assistant'){poser();if(!veut)flaner()}scrollTo(0,0)}
 
 const nextKey=()=>{const[n,s]=nextMeal();return iso(plus(new Date(),n))+'_'+s};
 const nextMeal=()=>{const h=new Date().getHours();return h<14?[0,'midi']:h<22?[0,'soir']:[1,'midi']};
@@ -644,7 +725,7 @@ function dessinePas(){const n=P.r.etapes.length,i=P.i,fin=i>n;posP[P.r.titre]=fi
   $('pnum').textContent=fin?'':i?`Étape ${i} sur ${n}`:'Pour commencer';$('ptxt').textContent=fin?"C'est prêt, bon appétit !":i?P.r.etapes[i-1]:'Sors tous les ingrédients.'+(P.r.ppl?' C\'est pour '+P.r.ppl+(P.r.ppl>1?' personnes.':' personne.'):'');
   $('ping').hidden=i>0;if(!i)$('ping').innerHTML=P.r.ingredients.map((x,k)=>`<li><label><input type="checkbox" id="pi${k}">${esc(x.nom)}${dose(x,P.r)?', '+esc(dose(x,P.r)):''}</label></li>`).join('');
   $('padu').hidden=!i||fin||!DANGER.test(P.r.etapes[i-1]);$('pprec').disabled=!i;$('psuiv').textContent=fin?'Terminer':i===n?"J'ai fini":i?'Suivant':'Commencer';$('pzone').scrollTop=0;parler()}
-function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){$('pdlg').close();return}P.i=Math.max(0,P.i+d);dessinePas()}
+function pas(d){if(!P)return;if(P.i+d>P.r.etapes.length+1){const{r,k}=P,voix=micOn;$('pdlg').close();debloquer();veut=voix;tendre();tab('assistant');bilan(k,r);return}P.i=Math.max(0,P.i+d);dessinePas()}
 /* Écoute continue faite sur l'appareil (dossier voix/) : pas celle d'Android, qui bipe à chaque relance */
 let vmod=null,ecoute=null,micOn=false;
 const MOTS=['suivant','suivante','précédent','répète'],pmsg=t=>{$('pvmsg').textContent=t||'';$('pvmsg').hidden=!t};
@@ -669,9 +750,9 @@ $('plire').hidden=!window.speechSynthesis;$('pmic').hidden=!(navigator.mediaDevi
 try{$('plire').setAttribute('aria-pressed',String(localStorage.getItem('courses-lire')==='oui'))}catch{}
 const copie=t=>{if(!restants().length)return toast('La liste est vide');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Liste copiée'),()=>toast("La liste n'a pas pu être copiée"))};
 $('partage').hidden=!navigator.share;
-const A={importer:()=>ouvreImport(),modifier:b=>ouvreImport('',b.dataset.v),ranger:b=>ouvreCat(b.dataset.v),newcat:()=>ouvreCat(null),rencat:()=>ouvreCat(null,'nom'),filtrer:b=>{filtre=b.dataset.v;drawSaved()},
+const A={prochain:()=>{const k=nextKey();meals[k]?openSlot(k):openAI(k)},importer:()=>ouvreImport(),modifier:b=>ouvreImport('',b.dataset.v),ranger:b=>ouvreCat(b.dataset.v),newcat:()=>ouvreCat(null),rencat:()=>ouvreCat(null,'nom'),filtrer:b=>{filtre=b.dataset.v;drawSaved()},
   supcat:()=>{const c=filtre,l=cats;cats=cats.filter(x=>x!==c);filtre='';setting('categories',{liste:cats});toast('Catégorie supprimée, les recettes sont gardées',()=>{cats=l;setting('categories',{liste:l});draw()});draw()},
-  pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:etapes(m)},i:0};const k=posP[m.titre]||0;P.i=k<=P.r.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
+  pas:b=>{const v=b.dataset.v,m=b.dataset.src==='m'?{...meals[cur],titre:meals[cur].title}:b.dataset.src==='s'?recipes[v]:recs[v];P={r:{titre:m.titre,ppl:m.ppl||0,ingredients:m.ingredients||[],etapes:etapes(m)},i:0,k:b.dataset.src==='m'?cur:''};if(veut||mode||attente){finir(true)}const k=posP[m.titre]||0;P.i=k<=P.r.etapes.length?k:0;$('pdlg').showModal();dessinePas();eveil();ecouter()},
   pmic:()=>reglerMic(!micOn),psuiv:()=>pas(1),pprec:()=>pas(-1),
   plire:()=>{const on=$('plire').getAttribute('aria-pressed')!=='true';$('plire').setAttribute('aria-pressed',String(on));try{localStorage.setItem('courses-lire',on?'oui':'non')}catch{}parler()},
   ai:()=>{const[n,s]=nextMeal();openAI(iso(plus(new Date(),n))+'_'+s)},tab:b=>tab(b.dataset.v),close:b=>b.closest('dialog').close(),
@@ -741,11 +822,11 @@ const A={importer:()=>ouvreImport(),modifier:b=>ouvreImport('',b.dataset.v),rang
     if($(sv?'miss2':'miss').checked)r.ingredients.filter(x=>x.manquant).forEach(x=>addItem(x.nom,x.quantite,x.rayon));
     b.textContent='Ajouté';setTimeout(()=>{b.textContent='Ajouter au planning '+s},2500);
     toast(`${old?'Repas remplacé':'Ajouté'} : ${dayname(d).toLowerCase()} ${s}`,()=>put('meals',id,old||null))}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!ready&&!['ai','tab','close','week'].includes(b.dataset.act))return;A[b.dataset.act](b)}else if(e.target.tagName==='DIALOG'&&e.target.id!=='pdlg')e.target.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(!ready&&!['ai','tab','close','week','maliste'].includes(b.dataset.act))return;A[b.dataset.act](b)}else if(e.target.tagName==='DIALOG'&&e.target.id!=='pdlg')e.target.close()});
 $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(items[id]){const on=e.target.checked;put('items',id,{...items[id],done:on});setFood(fid(items[id].name),on)}});
 document.addEventListener('change',e=>{const id=e.target.dataset?.f;if(!id)return;const on=e.target.checked,x=allFoods()[id];if(!ready||!x){e.target.checked=!on;return}
   $('smsg').hidden=true;setFood(id,on);if(!on)toast('Plus de '+x.name.toLowerCase()+' ?',()=>addItem(x.name,'',x.rayon),'Ajouter aux courses')});
-$('add').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;$('newitem').value.split(/[,;\n]/).forEach(x=>addItem(x));$('newitem').value='';$('newitem').focus()});
+$('add').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;$('newitem').value.split(/[,;\n]/).forEach(x=>{const L=lirePhrase(x).P,l=L[0];if(L.length===1&&DEFAUT[l.id]&&(ou(x).length-2<=l.f-l.p||l.n))addItem(nomDe(l.id),quantite(l),allFoods()[l.id].rayon);else addItem(x)});$('newitem').value='';$('newitem').focus()});
 document.querySelectorAll('.addf').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();if(ready)takeIng(f.querySelector('input'))}));
 $('mform').addEventListener('submit',e=>{e.preventDefault();const t=$('mname').value.trim();if(!t){$('mname').focus();return}
   const m=meals[cur],to=m?$('mday').value+'_'+$('mslot').value:cur,o=meals[to];put('meals',to,{...(m||{}),title:t});
@@ -756,13 +837,201 @@ const setPrefs=p=>{if(p){if(document.activeElement!==$('avoid'))$('avoid').value
 ['lib','lib2'].forEach(i=>$(i).addEventListener('change',e=>{$('lib').checked=$('lib2').checked=e.target.checked;if(e.target.checked)$('stk').value='';prefs()}));
 
 const part=new URLSearchParams(location.search),recu=['titre','texte','lien'].map(k=>part.get(k)).filter(Boolean).join('\n');if(location.search)history.replaceState(null,'',location.pathname+location.hash);
+/* Le chef : il marche dans sa cuisine, écoute (sur l'appareil, sans bip), répond à voix haute et tient à jour aliments, courses et repas */
+const ou=t=>' '+norm(t).replace(/[^a-z0-9]+/g,' ').trim()+' ',rac=w=>w.length>3?w.replace(/[sx]$/,''):w;
+const NB={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,douze:12};
+const enListe=id=>Object.entries(items).filter(([,x])=>!x.done&&fid(x.name)===id),liste2=(l,m='et')=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' '+m+' '+l.at(-1),bas=s=>s?s[0].toLowerCase()+s.slice(1):'';
+function dico(){const D=new Map(),a=(t,id)=>{const k=ou(t).trim().split(' ').map(rac).join(' ');if(k&&!D.has(k))D.set(k,id)};
+  Object.entries(allFoods()).forEach(([i,x])=>a(x.name,i));Object.entries(AUTRES).forEach(([n,l])=>l.split(',').forEach(t=>a(t,fid(n))));MAISON.forEach(x=>x.d.forEach(t=>a(t,fid(x.n))));
+  Object.values(items).forEach(x=>a(x.name,fid(x.name)));return D}
+const nomDe=id=>allFoods()[id]?.name||Object.values(items).find(x=>fid(x.name)===id)?.name||id;
+const CMD=new RegExp(['(?<retire>\\b(?:enleve[rz]?|enlevez|retire[rz]?|supprime[rz]?|raye[rz]?|pas besoin|(?:veux|veut|faut) (?:pas|plus))\\b)','(?<vide>(?<!en )\\bplus (?:de|d|du|aucune?)\\b|\\bpas (?:de|d)\\b|\\bmanque(?:nt)?\\b|\\b(?:fini|termine) (?:le|la|les|l)\\b)','(?<ajoute>\\b(?:r?ajoute[rz]?|achete[rz]?|veux|veut|voudrais|faut|faudrait|besoin|prends|prendre|note[rz]?|mets|mettre)\\b)','(?<ai>\\b(?:j ai|on a|y a|reste|restent|avons|voila|trouve)\\b)'].join('|'),'g');
+/* Lit une phrase : chaque produit prend l'action du dernier verbe dit avant lui */
+function lirePhrase(t){const s=ou(t),D=dico(),T=[],re=/\S+/g;let m;while(m=re.exec(s))T.push({w:m[0],r:rac(m[0]),p:m.index});
+  const V=[...s.matchAll(CMD)].map(x=>({p:x.index,f:x.index+x[0].length,a:Object.keys(x.groups).find(k=>x.groups[k])})),P=[];
+  for(let i=0;i<T.length;i++)for(let n=Math.min(5,T.length-i);n;n--){const id=D.get(T.slice(i,i+n).map(x=>x.r).join(' '));if(!id||(T[i].w==='mais'&&!/^(du|de|le|d)$/.test(T[i-1]?.w||'')))continue;
+    const av=T.slice(Math.max(0,i-4),i).map(x=>x.w).join(' ')+' ',q=/(?:^| )(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze) (?:(kilos?|kg|grammes?|g|litres?|l|tranches?|paquets?|sacs?|sachets?|boites?|bouteilles?|pots?|packs?|bidons?|rouleaux?|flacons?|tubes?|barquettes?|plaquettes?|boules?|tetes?) (?:de |d |du )?)?$/.exec(av);
+    P.push({id,p:T[i].p,f:T[i+n-1].p+T[i+n-1].w.length,n:q?NB[q[1]]||+q[1]:0,u:q?.[2]||'',a:V.filter(v=>v.f<=T[i].p).at(-1)?.a||''});i+=n-1;break}
+  const fin=/\b(?:est|sont|c est) (?:fini|finis|finies?|termine|terminee?s?|vides?)\b/.exec(s);if(fin)P.forEach(x=>{if(x.p<fin.index)x.a='vide'});
+  return{s,P,V}}
+/* Ce qui suit un verbe et n'est pas un produit connu */
+function inconnus({s,P,V}){if(!V.length)return[];let t=s;[...P,...V].sort((a,b)=>b.p-a.p).forEach(x=>{t=t.slice(0,x.p)+' , '+t.slice(x.f)});
+  return t.slice(Math.min(...V.map(v=>v.p))).split(/,|\b(?:du|de|des|de la|d|un|une|le|la|les|l|et|puis|aussi|avec|a|au|moi|me|nous|encore|ca|dans|sur|liste|courses|aux?|unk|s il|te|vous|plait|paquets?|boites?|sacs?|bouteilles?|plus|pas|ai|il|on|n|y|j|je|ne|deux|trois|quatre|six)\b/).map(x=>x.trim()).filter(x=>x.length>2&&x.split(' ').length<4)}
+function quantite({id,n,u}){const p=PAQ[id],g=/^(kilo|kg)/.test(u)?1000:/^g/.test(u)?1:0;if(g)return n*g+' g';if(/^(litre|l$)/.test(u))return p?.u==='cl'?n*100+' cl':n+' l';if(/^tranche/.test(u))return n+' tranche'+(n>1?'s':'');
+  const nu=!u&&n<2?0:n;if(DEFAUT[id])return String(nu||1);if(!nu)return'';if(p&&(u||p.u))return(nu*p.t+' '+p.u).trim();return u?nu+' '+u:String(nu)}
+/* Comme lot(), mais rend aussi les aliments dans leur état d'avant */
+let defaire=null,guide=false;
+function geste(f){const af={...foods},it={...items},d=lot(f),mf=[...new Set([...Object.keys(af),...Object.keys(foods)])].filter(k=>foods[k]!==af[k]);const u=()=>{d();Object.keys(it).filter(k=>!items[k]).forEach(k=>put('items',k,it[k]));mf.forEach(k=>put('foods',k,af[k]||null))};defaire=u;return u}
+const oter=id=>enListe(id).forEach(([k])=>put('items',k,null));
+const avoir=(id,nom)=>{if(allFoods()[id])setFood(id,true);else addFood(nom||nomDe(id));oter(id)};
+const marquer=(id,x)=>{if(allFoods()[id])setFood(id,false);if(!enListe(id).length)addItem(nomDe(id),x?quantite(x):DEFAUT[id]?'1':'',allFoods()[id]?.rayon)};
+
+const SC=$('scene'),CH=$('chef'),FB=$('fab');let rappelK='';
+let mode='',attente=null,courant=null,dernier='',dernierT=0,retires=new Set(),idees=[],ideeSlot='',dejaDit=[],oreille=null,veut=false,muet=false,parle=0,coupe=0,pauseD=false,tour=0;
+/* Promenade : positions en unités de la scène (sa hauteur en fait 9,6) */
+const unite=()=>SC.clientHeight/9.6,POT=2.6;let cx=-3,pasT=0;
+const posture=c=>{CH.className=c+(CH.dataset.g?' g':'')};
+function aller(x,suite){const d=Math.abs(x-cx),ms=Math.max(300,d*430);if(d<.3)return suite();CH.dataset.g=x<cx?'1':'';posture('walk');CH.style.transition=`transform ${ms}ms linear`;cx=x;CH.style.transform=`translateX(${x*unite()}px)`;clearTimeout(pasT);pasT=setTimeout(()=>{CH.dataset.g='';suite()},ms)}
+const calme=matchMedia('(prefers-reduced-motion:reduce)');
+function flaner(){clearTimeout(pasT);if(!SC.clientHeight){pasT=setTimeout(flaner,1500);return}if(veut||mode||calme.matches)return posture('idle');if(document.hidden){pasT=setTimeout(flaner,3000);return}
+  const l=Math.max(2,Math.min(13,SC.clientWidth/unite()/2-2.4));if(Math.random()<.4)aller(POT,()=>{posture('cook');pasT=setTimeout(flaner,7000+Math.random()*6000)});else aller((Math.random()*2-1)*l,()=>{posture('idle');pasT=setTimeout(flaner,2500+Math.random()*4500)})}
+const poser=()=>{CH.style.transition='none';CH.style.transform=`translateX(${cx*unite()}px)`};addEventListener('resize',poser);
+const venir=()=>{clearTimeout(pasT);if(!SC.clientHeight)return;if(Math.abs(cx)>4||cx>-.5)aller(-2.6,()=>posture(parle?'talk':'idle'));else posture(parle?'talk':'idle')};
+
+/* Parole */
+const voixFr=()=>{const l=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^fr/i.test(v.lang)),f=l.filter(v=>/fr[-_]FR/i.test(v.lang));return(f.length?f:l).find(v=>/thomas|henri|paul|claude|nicolas|daniel|homme|\bmale|frd|frb|vlf/i.test(v.name))||f[0]||l[0]};
+const U20='zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' '),D10=['','','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+const lettres=n=>{if(n<20)return U20[n];if(n<100){const d=Math.floor(n/10),u=d===7||d===9?n-d*10+10:n%10;return D10[d]+(u?(u===1||u===11)&&d<8?' et '+U20[u]:' '+U20[u]:d===8?'s':'')}if(n<1000){const c=Math.floor(n/100),s=n%100;return(c>1?U20[c]+' ':'')+'cent'+(s?' '+lettres(s):'')}if(n<1e4){const m=Math.floor(n/1000),s=n%1000;return(m>1?U20[m]+' ':'')+'mille'+(s?' '+lettres(s):'')}return String(n)};
+const oral=t=>t.replace(/\(environ [^)]*\)/g,'').replace(/(^|[,:;] |et )1 (kg|boîte|bouteille|plaquette|barquette|tête|boule|bûche)/g,(_,a,b)=>a+(b==='kg'?'un kilo':'une '+b)).replace(/(\d+) ?kg\b/g,(_,n)=>n==='1'?'un kilo':n+' kilos').replace(/(\d) ?g\b/g,'$1 grammes').replace(/(\d) ?cl\b/g,'$1 centilitres').replace(/c\. à s\./g,'cuillères à soupe').replace(/c\. à c\./g,'cuillères à café').replace(/(\d+),5/g,'$1 et demi').replace(/\d+/g,n=>lettres(+n)).replace(/[«»"]/g,' ').replace(/\s*[(:]\s*/g,', ').replace(/\)/g,'').replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
+/* La voix du chef (voix/chef/parole.js) est faite sur l'appareil. En attendant qu'elle soit téléchargée, ou si elle échoue, c'est la voix de l'appareil qui parle */
+const VC={w:null,n:0,pret:false,hs:false,mem:new Map(),att:new Map(),el:new Audio(),fin:null},SILENCE='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+function voixOn(){if(VC.w||VC.hs)return VC.w;try{VC.w=new Worker('voix/chef/parole.js');VC.w.onerror=e=>{e.preventDefault?.();VC.hs=true;VC.pret=false;VC.att.forEach(f=>f(null));VC.att.clear()};
+    VC.w.onmessage=({data:d})=>{if(d.pret){VC.pret=true;return}if(d.err&&d.t===undefined&&d.i===undefined){VC.hs=true;return}if(d.wav){VC.mem.set(d.t,d.wav);if(VC.mem.size>40)VC.mem.delete(VC.mem.keys().next().value)}const f=VC.att.get(d.i);VC.att.delete(d.i);f?.(d.wav||null)};VC.w.postMessage({chauffe:1,n:0,prep:1})}catch{VC.hs=true}return VC.w}
+let numV=0;const fabriquer=(t,prep)=>VC.mem.has(t)?Promise.resolve(VC.mem.get(t)):new Promise(ok=>{const i=++numV;VC.att.set(i,ok);VC.w.postMessage({t,i,n:VC.n,prep})});
+const phrases=t=>(oral(t).match(/[^.!?;]+[.!?;]*/g)||[]).map(x=>x.trim()).filter(x=>/\p{L}/u.test(x)).flatMap(x=>{if(x.length<130)return[x];const o=[];x.split(/(?<=,)\s/).forEach(p=>{if(o.length&&(o.at(-1)+' '+p).length<110)o[o.length-1]+=' '+p;else o.push(p)});return o});
+const preparer=t=>{if(VC.pret)phrases(t).forEach(x=>fabriquer(x,1))};
+function taire(){VC.n++;VC.w?.postMessage({stop:1,n:VC.n});VC.el.onended=VC.el.onerror=null;VC.el.pause();window.speechSynthesis?.cancel();const f=VC.fin;VC.fin=null;f?.()}
+const debloquer=()=>{voixOn();try{if(VC.el.paused){VC.el.src=SILENCE;VC.el.play().catch(()=>{})}}catch{}};
+const appareil=t=>new Promise(ok=>{if(!window.speechSynthesis)return setTimeout(ok,900);const u=new SpeechSynthesisUtterance(t),v=voixFr();u.lang='fr-FR';if(v)u.voice=v;u.pitch=.85;u.rate=1;u.onend=u.onerror=ok;speechSynthesis.speak(u);setTimeout(ok,2500+t.length*110)});
+function prononcer(t){const n=VC.n,L=phrases(t);return new Promise(ok=>{VC.fin=ok;(async()=>{
+    if(VC.pret){const S=L.map(x=>fabriquer(x));for(let i=0;i<L.length;i++){const b=await Promise.race([S[i],new Promise(r=>setTimeout(r,i?15000:9000))]);if(n!==VC.n)return;
+        const lu=b&&await new Promise(r=>{const e=VC.el,url=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));e.src=url;const f=v=>{URL.revokeObjectURL(url);r(v)};e.onended=()=>f(true);e.onerror=()=>f(false);e.play().catch(()=>f(false))});if(n!==VC.n)return;
+        if(!lu){await appareil(L.slice(i).join(' '));break}}}
+    else await appareil(L.join(' '));if(n===VC.n){VC.fin=null;ok()}})()})}
+function dire(t,o={}){bulle('');FB.classList.remove('q');$('cdit').textContent=t;taire();const k=parle=++tour;if(!o.ouvert)muet=true;if(!CH.classList.contains('walk'))posture('talk');
+  return new Promise(ok=>{let fait=false;const fin=()=>{if(fait)return;fait=true;if(k===parle){parle=0;if(!CH.classList.contains('walk'))posture('idle');setTimeout(()=>{if(!parle)muet=false},o.ouvert?0:350)}ok()};
+    if(o.muet)return fin();prononcer(t).then(fin)})}
+function bulle(t){$('bulle').textContent=t;$('bulle').hidden=!t}
+function choixPuces(){}
+const DEBUT=[['Que faire à manger ?','idée'],['Dire ce que j\'ai dans le placard','placard'],['Préparer ma liste','prépare ma liste']];
+
+/* Écoute : le moteur vocal de l'appareil, avec les mots de la cuisine et de la maison */
+function grammaire(){const F=`j'ai|on a|il y a|il reste|il y a aussi|il n'y a plus de|je n'ai plus de|on n'a plus de|mais plus de|pas de|ajoute|ajoute ça|rajoute|enlève|enlève ça|retire|supprime|je veux|je voudrais|il faut|il me faut|il manque|on a besoin de|achète|qu'est-ce que je peux faire à manger|qu'est-ce qu'on peut faire à manger|qu'est-ce qu'on mange ce soir|qu'est-ce qu'on mange à midi|qu'est-ce qu'on mange demain midi|qu'est-ce qu'on mange demain soir|une idée de repas|une idée de repas sans viande|une idée de repas avec du poisson|proposez moi un repas|un repas rapide|autre chose|une autre idée|une autre recette|prépare ma liste|lis ma liste|ma liste de courses|vide la liste|la première|la deuxième|la troisième|mets la première ce soir|mets la deuxième demain midi|mets la troisième demain soir|ce soir|à midi|demain midi|demain soir|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|midi|soir|on ouvre le placard|dans le placard|dans le frigo|qu'est-ce que j'ai|on a fini de manger|le repas est fait|comment on fait|la recette|on commence la recette|change le repas|annule|attends|continue|suivant|répète|stop|c'est bon merci|c'est bon|c'est tout|merci|au revoir|oui|oui d'accord|non|non merci|rien|il reste de tout|tout|est fini|est vide|sont finis|et|un|une|deux|trois|quatre|cinq|six|dix|un kilo de|deux kilos de|un litre de|un paquet de|deux paquets de|un sac de|deux sacs de|une boîte de|deux boîtes de|une bouteille de|deux bouteilles de|un pot de|du|de la|des|de|le|la|les|l'`.split('|');
+  const N=[...Object.values(allFoods()).map(x=>x.name),...Object.values(AUTRES).flatMap(x=>x.split(',')),...MAISON.flatMap(x=>x.d),...Object.values(items).map(x=>x.name)].map(x=>x.toLowerCase().replace(/’/g,"'").replace(/-/g,' ').replace(/[^a-zà-ÿœ' ]/g,' ').trim()).filter(Boolean);
+  const G=new Set(F);N.forEach(n=>{const pl=/[sx]$/.test(n.split(' ')[0])&&!/^(riz|maïs|jus|pois$)/.test(n);G.add(n);(pl?['des ','les ']:['du ','de la ','le ','la ']).forEach(a=>G.add(a+n));G.add('plus de '+n)});return JSON.stringify([...G,'[unk]'])}
+function sourd(){const e=oreille;oreille=null;clearTimeout(silence);if(e){e.flux?.getTracks().forEach(t=>t.stop());e.noeud?.disconnect();try{e.rec?.remove()}catch{}e.ctx?.close().catch(()=>{})}etatMic()}
+const etatMic=()=>{const on=!!oreille?.pret;$('cmic').textContent=!veut?'Parler avec le chef':on?'Terminer la conversation':'Le chef arrive…';[SC,FB].forEach(x=>{x.classList.toggle('ecoute',on);x.classList.toggle('attend',veut&&!on)});FB.setAttribute('aria-label',veut?'Terminer la conversation avec le chef':'Parler avec le chef')};
+let silence;const veiller=()=>{clearTimeout(silence);silence=setTimeout(()=>{if(veut&&!parle&&mode!=='debrief')finir(true)},90000)};
+async function tendre(){if(!veut||oreille||P||document.hidden)return;const e=oreille={},fini=()=>oreille!==e;etatMic();
+  try{e.ctx=new(window.AudioContext||window.webkitAudioContext)();const f=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(fini()){f.getTracks().forEach(t=>t.stop());return}e.flux=f;
+    const m=await moteur();if(fini())return;await e.ctx.resume();const k=e.rec=new m.KaldiRecognizer(e.ctx.sampleRate,grammaire());k.setWords(true);let tampon=[];
+    k.on('partialresult',x=>{const t=x.result.partial||'';if(fini()||!t)return;if(mode==='debrief'&&/enlève|retire|supprime|ajoute|rajoute|stop|attends/.test(t)){if(!coupe){coupe=Date.now();taire()}}if(!muet&&!parle||coupe)$('cvous').textContent='« '+t.replace(/\[unk\]/g,'…')+' »'});
+    k.on('result',x=>{const t=(x.result.text||'').trim(),B=tampon;tampon=[];if(fini()||!t)return;veiller();
+      if(/\[unk\]/.test(t)&&lirePhrase(t).V.length&&mode!=='debrief'&&!attente){const r=new m.KaldiRecognizer(e.ctx.sampleRate);let vu=false;r.on('result',y=>{if(vu||fini())return;vu=true;const l=(y.result.text||'').trim();try{r.remove()}catch{}entendre(t.replace(/\[unk\]/g,' ').trim(),lirePhrase(l))});B.forEach(b=>r.acceptWaveform(b));r.retrieveFinalResult();return}
+      entendre(t.replace(/\[unk\]/g,' ').trim())});
+    const src=e.ctx.createMediaStreamSource(f),n=e.noeud=e.ctx.createScriptProcessor(4096,1,1);n.onaudioprocess=x=>{if(fini()||muet)return;const b=x.inputBuffer;try{k.acceptWaveform(b)}catch{}const c=e.ctx.createBuffer(1,b.length,b.sampleRate);c.copyToChannel(b.getChannelData(0),0);tampon.push(c);if(tampon.length>140)tampon.shift()};src.connect(n);n.connect(e.ctx.destination);
+    e.pret=true;etatMic();veiller()}
+  catch(x){if(fini())return;veut=false;sourd();toast(x?.name==='NotAllowedError'||x?.name==='NotFoundError'?"Le chef ne vous entend pas : autorisez le micro pour cette appli.":"Le chef n'arrive pas à écouter. La première fois, il faut Internet.")}}
+function ouvrir(t,choix){venir();const d=t?dire(t,{choix}):Promise.resolve();return d}
+function parlerAuChef(){debloquer();if(veut)return finir(true);veut=!$('pmic').hidden;tendre();etatMic();if(rappelK){const k=rappelK;rappelK='';venir();return bilan(k)}if(!attente)ouvrir('Té, bonjour ! Je vous écoute. Qu\'est-ce qu\'on se mijote de bon ?',DEBUT)}
+function finir(doux){veut=false;mode='';guide=false;attente=null;coupe=0;sourd();taire();parle=0;muet=false;$('cvous').textContent='';flaner()}
+
+/* Repas */
+const JS=J.map(x=>x.toLowerCase());
+function creneau(s){const[n0,s0]=nextMeal(),d=new Date();let n=n0,q=s0;const j=JS.findIndex(x=>s.includes(' '+x+' '));if(j>=0){n=(j-((d.getDay()+6)%7)+7)%7;q='soir'}if(/ demain /.test(s)){n=1;q='soir'}if(/ (ce )?soir /.test(s)){q='soir';if(j<0&&!/ demain /.test(s))n=0}if(/ midi /.test(s)){q='midi';if(j<0&&!/ demain /.test(s))n=d.getHours()<14?0:1}return iso(plus(d,n))+'_'+q}
+const quand=id=>{const[d,s]=id.split('_'),t=iso(new Date());return d===t?(s==='soir'?'ce soir':'à midi'):d===iso(plus(new Date(),1))?'demain '+s:dayname(d).toLowerCase()+' '+s};
+const manquants=m=>(m.ingredients||[]).filter(manque);
+async function idee(s,F=[]){const neuf=/ autre | change /.test(s);if(!neuf)dejaDit=[];if(!neuf||/ (soir|midi|demain) /.test(s))ideeSlot=creneau(s);
+  const v=/ sans viande | vegetar/.test(s)?'sans':/ poisson /.test(s)?'poisson':/ viande /.test(s)?'viande':'',o=choix({max:999,deja:dejaDit,...(v?{viande:v}:{}),...(/ rapide| vite /.test(s)?{tim:'20'}:{})}),avec=r=>F.every(f=>r.ingredients.some(x=>fid(x.nom)===f)),neufs=l=>l.filter(r=>avec(r)&&!dejaDit.includes(r.titre));
+  const A=neufs(proposer({...o,strict:true})).slice(0,3),L=[...A,...neufs(proposer(o)).filter(r=>!A.some(a=>a.titre===r.titre))].slice(0,3);idees=L;dejaDit.push(...L.map(r=>r.titre));
+  if(!L.length){idees=[];return dire(neuf?'Je n\'ai plus d\'autre idée avec ces choix.':'Je ne trouve pas de recette avec ces choix.')}
+  attente={t:'idee'};const mq=r=>{const m=manquants(r);return m.length?` (il manque : ${liste2(m.slice(0,3).map(x=>bas(x.nom)))}${m.length>3?' et d\'autres choses':''})`:''};
+  const debut=A.length===L.length?'Té, avec ce que vous avez : ':A.length?'Je vous propose : ':foodNames(true).length?'Rien de complet avec vos aliments, mais en faisant quelques courses : ':'Je ne connais pas encore vos aliments. En attendant : ';
+  return dire(debut+liste2(L.map(r=>r.titre+mq(r)),'ou')+`. Laquelle je mets pour ${quand(ideeSlot)} ?`,{choix:[...L.map((r,i)=>[r.titre,['la première','la deuxième','la troisième'][i]]),['Une autre idée','une autre idée']]})}
+function choisir(s){const i=/ premiere? /.test(s)?0:/ deuxieme | seconde? /.test(s)?1:/ troisieme | derniere? /.test(s)?2:/ (oui|d accord|celle la|ca marche) /.test(s)&&idees.length===1?0:idees.findIndex(r=>{const w=ou(r.titre).trim().split(' ').filter(x=>x.length>3),n=w.filter(x=>s.split(' ').map(rac).includes(rac(x))).length;return n&&n>=Math.min(2,w.length)});return idees[i]?i:-1}
+function prendre(i,s){const r=idees[i];if(/ (soir|midi|demain) /.test(s)||JS.some(j=>s.includes(' '+j+' ')))ideeSlot=creneau(s);const vieux=meals[ideeSlot]?.title,m=manquants(r);attente=null;
+  const u=geste(()=>place(ideeSlot,frais(r),+$('ppl').value||2,true));toast('Repas ajouté',u);const gd=guide;guide=false;if(gd)attente={t:'cuisine',k:ideeSlot};return dire(`Ah, ça va être bon, ça ! ${r.titre}, c'est noté pour ${quand(ideeSlot)}${vieux&&vieux!==r.titre?', à la place de '+vieux:''}.`+(m.length?` J'ajoute aux courses : ${liste2(m.map(x=>bas(x.nom)))}.`:'')+(gd?' La recette est enregistrée dans vos recettes. On la fait tout de suite, pas à pas ?':''))}
+/* Un article enlevé des courses mais prévu dans un repas : soit il y en a à la maison, soit le repas change */
+const touches=()=>{const nk=nextKey();return Object.keys(meals).filter(k=>k>=nk&&manquants(meals[k]).some(x=>retires.has(fid(x.nom)))).sort()};
+function verifierRepas(){retires=new Set([...retires].filter(i=>!enListe(i).length&&!allFoods()[i]?.on));const B=touches();if(!B.length){retires.clear();return null}
+  const n=[...retires].filter(i=>B.some(k=>meals[k].ingredients.some(x=>fid(x.nom)===i))).map(i=>bas(nomDe(i)));attente={t:'maison'};return dire(`Enlevé : ${liste2(n)}. Mais c'était prévu pour : ${liste2(B.slice(0,3).map(k=>meals[k].title+', '+quand(k)))}. Vous en avez déjà à la maison ?`,{choix:[['Oui, j\'en ai','oui'],['Non, change le repas','non']]})}
+function changerRepas(){const B=touches(),nk=nextKey(),have=[...new Set([...foodNames(true),...restants().map(x=>x.name)])],M=menuSemaine(B.length,choix({have,strict:true,deja:Object.keys(meals).filter(k=>k>=nk).map(k=>meals[k].title)}));retires.clear();
+  if(!M.length)return dire('Je n\'ai pas trouvé de repas de remplacement avec vos aliments. Je laisse le planning comme il est.');
+  const u=geste(()=>M.forEach((r,i)=>place(B[i],r,+$('ppl').value||2,false)));toast('Repas mis à jour',u);return dire('J\'ai changé le planning : '+liste2(M.map((r,i)=>r.titre+' '+quand(B[i])))+'.'+(M.length<B.length?' Le reste demande encore des courses.':''))}
+/* Après un repas : qu'est-ce qui est terminé ? */
+let bilans={};
+const dernierRepas=()=>{const nk=nextKey(),h=iso(plus(new Date(),-1));return Object.keys(meals).filter(k=>k<nk&&k>=h&&meals[k].ingredients?.length).sort().at(-1)};
+const noterBilan=k=>{if(!k)return;bilans={...Object.fromEntries(Object.entries(bilans).slice(-12)),[k]:1};setting('bilan',{fait:bilans})};
+function bilan(k,m=meals[k],o={}){const I=(m?.ingredients||[]).filter(x=>!/^(sel|poivre|eau)\b/.test(norm(x.nom))).map(x=>fid(x.nom));if(!I.length)return dire('Je ne connais pas les ingrédients de ce repas. Dites-moi ce qui est terminé, et je le mets aux courses.');mode='';attente={t:'bilan',k,I};
+  return dire(`Après ${m.title||m.titre}, est-ce qu'un de ces aliments est terminé : ${liste2(I.map(i=>bas(nomDe(i))),'ou')} ?`,{...o,choix:[...I.map(i=>['Plus de '+bas(nomDe(i)),'plus de '+nomDe(i)]),['Il reste de tout','il reste de tout']]})}
+function rappel(){if(!ready||veut||mode||attente||P||document.querySelector('dialog[open]'))return;const k=dernierRepas();if(!k||bilans[k]||rappelK===k)return;rappelK=k;bulle('J\'ai une question sur le dernier repas. Touchez-moi !');FB.classList.add('q')}
+
+/* La liste dictée article par article ; on peut le couper à tout moment */
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+async function debrief(){tab('list');mode='debrief';attente=null;retires.clear();pauseD=false;coupe=0;venir();const lus=new Set(),moi=debrief.n=(debrief.n||0)+1,la=()=>mode==='debrief'&&debrief.n===moi;
+  const ordre=()=>parRayon(restants()).flatMap(x=>x[1]).filter(x=>!lus.has(fid(x.name)));const n=restants().length;
+  await dire(n?`Votre liste a ${n} article${n>1?'s':''}. Coupez-moi pour dire « ajoute » ou « enlève ».`:'La liste est vide. Dites-moi ce qu\'il vous faut.',{ouvert:true});
+  while(la()){while(la()&&(coupe||pauseD)){if(coupe&&Date.now()-coupe>6000)coupe=0;await attendre(150)}if(!la())return;
+    const x=ordre()[0];if(!x)break;courant=fid(x.name);lus.add(courant);debrief.lus=lus;const y=ordre()[0];if(y)setTimeout(()=>la()&&preparer(ligne(y).replace(' : ',', ')+'.'),50);await dire(ligne(x).replace(' : ',', ')+'.',{ouvert:true});if(!coupe)await attendre(1300)}
+  if(!la())return;courant=null;await apresListe()}
+async function apresListe(){mode='';const nk=nextKey(),M=new Map();toBuy().forEach(([i])=>{if(!retires.has(i))M.set(i,nomDe(i))});Object.keys(meals).filter(k=>k>=nk).forEach(k=>manquants(meals[k]).forEach(x=>{const i=fid(x.nom);if(!enListe(i).length&&!retires.has(i))M.set(i,x.nom)}));
+  const v=verifierRepas();if(v){attente.apres=true;return v}
+  if(M.size){attente={t:'manque',I:[...M]};return dire(`Il vous manque aussi, d'après vos repas et vos aliments : ${liste2([...M.values()].slice(0,8).map(bas))}${M.size>8?', et '+(M.size-8)+' autres':''}. Je les ajoute ?`,{choix:[['Oui, ajoute','oui'],['Non','non']]})}
+  return bilanListe()}
+const bilanListe=()=>{const n=restants().length;dernier='ajoute';dernierT=Date.now();return dire(n?`Et zou ! La liste est prête, avec ${n} article${n>1?'s':''}. Il vous faut autre chose ?`:'La liste est vide. Il vous faut quelque chose ?',{choix:[['Non, c\'est tout','c\'est tout']]})};
+
+/* Comprendre et agir */
+const oui=s=>/ (oui|ouais|d accord|vas y|ok|bien sur|volontiers) /.test(s),non=s=>/ (non|rien|aucun|aucune|pas la peine) /.test(s)||/ reste de tout /.test(s);
+function agir(Ps){const fait={ai:[],vide:[],ajoute:[],retire:[]},deja=[],absent=[];
+  const u=geste(()=>Ps.forEach(x=>{const n=bas(nomDe(x.id));if(x.a==='ai'){avoir(x.id);fait.ai.push(n)}else if(x.a==='vide'){marquer(x.id,x);fait.vide.push(n)}
+    else if(x.a==='ajoute'){const q=quantite(x),la=enListe(x.id).length;if(la&&!x.n){deja.push(n);return}addItem(nomDe(x.id),q,allFoods()[x.id]?.rayon);retires.delete(x.id);debrief.lus?.add(x.id);const a=achat(nomDe(x.id),q);fait.ajoute.push(n+(a?', '+a:''))}
+    else if(x.a==='retire'){if(!enListe(x.id).length){absent.push(n);return}oter(x.id);retires.add(x.id);fait.retire.push(n)}}));
+  const maj=t=>grand(t),t=[fait.ai.length&&maj(liste2(fait.ai))+' : noté dans vos aliments.',fait.vide.length&&`Plus de ${liste2(fait.vide)} : c'est dans les courses.`,fait.ajoute.length&&maj(liste2(fait.ajoute))+' : ajouté.',fait.retire.length&&maj(liste2(fait.retire))+' : enlevé.',deja.length&&maj(liste2(deja))+' : déjà dans la liste.',absent.length&&maj(liste2(absent))+" : ce n'est pas dans la liste."].filter(Boolean).join(' ');
+  if(Object.values(fait).some(l=>l.length))toast('Mis à jour',u);return t}
+async function entendre(t,libre){if(!t||!ready||P)return;$('cvous').textContent='« '+t+' »';const L=lirePhrase(t),{s,V}=L;let Ps=L.P;const enD=mode==='debrief';
+  if(enD){if(/ (stop|attends|pause) /.test(s)&&!Ps.length){pauseD=true;coupe=0;return dire('J\'attends. Dites « continue ».',{ouvert:true})}if(/ (continue|suivant|suite|vas y) /.test(s)&&!Ps.length){pauseD=false;coupe=0;return}
+    if(/ (c est bon|c est tout|merci|au revoir) /.test(s)&&!Ps.length){coupe=0;courant=null;taire();debrief.n++;return apresListe()}
+    Ps=Ps.filter(x=>x.a);if(!Ps.length&&courant&&V.some(v=>v.a==='retire'))Ps=[{id:courant,a:'retire',n:0,u:''}];if(!Ps.length){coupe=0;return}
+    Ps=Ps.map(x=>x.a==='ai'?{...x,ai:1}:x);Ps.filter(x=>x.ai).forEach(x=>retires.delete(x.id));const r=agir(Ps);coupe=Date.now()+60000;await dire(r,{ouvert:true});coupe=0;return}
+  // Réponse à une question posée
+  if(attente){const a=attente;
+    if(a.t==='idee'){if(/ autre /.test(s))return idee(s);const i=choisir(s);if(i>=0)return prendre(i,s);if(non(s)){attente=null;return dire('D\'accord, je laisse le planning.')}if(oui(s))return dire('Laquelle ? La première, la deuxième ou la troisième ?',{garde:true})}
+    if(a.t==='bilan'){const l=/ tout (est )?(fini|vide|termine)/.test(s)?a.I.map(id=>({id})):Ps.filter(x=>x.a!=='ai'&&x.a!=='retire');if(l.length){const r=agir(l.map(x=>({n:0,u:'',...x,a:'vide'})));a.I=a.I.filter(i=>!l.some(x=>x.id===i));noterBilan(a.k);return dire(r+(a.I.length?' Autre chose ?':''),{choix:a.I.length?[...a.I.map(i=>['Plus de '+bas(nomDe(i)),'plus de '+nomDe(i)]),['Non, c\'est tout','non']]:[]})}
+      if(non(s)||/ c est (bon|tout) /.test(s)){attente=null;noterBilan(a.k);return dire('Très bien, je garde tout dans vos aliments.').then(()=>{if(!veut)finir(true)})}if(oui(s))return dire('Lequel ?',{garde:true})}
+    if(a.t==='maison'){if(oui(s)){attente=null;geste(()=>retires.forEach(i=>avoir(i)));retires.clear();await dire('Parfait, je les note dans vos aliments.');return a.apres?apresListe():undefined}if(non(s)){attente=null;await changerRepas();return a.apres?apresListe():undefined}if(Ps.length&&Ps.every(x=>x.a==='ai')){attente=null;const r=agir(Ps);await dire(r);return verifierRepas()||(a.apres?apresListe():undefined)}}
+    if(a.t==='manque'){if(oui(s)){attente=null;toast('Courses mises à jour',geste(()=>a.I.forEach(([i,n])=>{const q=Object.keys(meals).filter(k=>k>=nextKey()).flatMap(k=>manquants(meals[k])).filter(x=>fid(x.nom)===i);if(q.length)q.forEach(x=>addItem(x.nom,x.quantite,x.rayon));else addItem(n,DEFAUT[i]?'1':'',allFoods()[i]?.rayon)})));await dire('C\'est ajouté.');return bilanListe()}if(non(s)){attente=null;return bilanListe()}}
+    if(a.t==='cuisine'){attente=null;if(oui(s)){finir(true);cur=a.k;return A.pas({dataset:{src:'m'}})}if(non(s))return dire('D\'accord, elle vous attend dans le planning. Autre chose ?')}
+    if(a.t==='nouveau'){if(oui(s)){attente=null;return dire(nouveau(a.n,a.a))}if(non(s)){attente=null;return dire('D\'accord, je ne note rien.')}}
+    if(a.t==='vider'){attente=null;if(oui(s)){toast('Liste vidée',geste(()=>Object.keys(items).forEach(k=>put('items',k,null))));return dire('La liste est vidée.')}return dire('Je garde la liste.')}
+    if(a.t==='quoi'&&V.length&&!Ps.length){attente=null;return repondre(a.P.map(x=>({...x,a:V.at(-1).a})))}
+    attente=null}
+  if(/ annule /.test(s)){if(defaire){defaire();defaire=null;return dire('C\'est annulé.')}return dire('Il n\'y a rien à annuler.')}
+  if(/ (vide|efface|videz) (toute )?(la|ma|les) (liste|courses)/.test(s)){attente={t:'vider'};return dire('Boudu ! Je vide toute la liste de courses ?',{choix:[['Oui, vide-la','oui'],['Non','non']]})}
+  if(/ (prepare|preparer|preparez|dicte|lis|relis|lire|debrief)\b.*(liste|courses)| ma liste /.test(s)&&!Ps.length)return debrief();
+  if(/ (fini|finis) de manger | repas est (fait|fini|termine) | on a mange | bien mange /.test(s)){const k=dernierRepas();return k?bilan(k):dire('Je ne vois pas de repas prévu récemment. Dites-moi ce qui est terminé.')}
+  if(/ (idee|idees|propose[rz]?|proposez|faire a manger|faire avec|cuisiner|cuisine|autre (idee|recette|repas)|change[rz]? le repas|quoi manger|repas (sans|avec|rapide)) /.test(s))return idee(s,Ps.map(x=>x.id));
+  if(/ (on mange|au menu|prevu|je mange|mange quoi) /.test(s)){const k=creneau(s);return meals[k]?dire(`${grand(quand(k))}, c'est ${meals[k].title}.`+(manquants(meals[k]).length?` Il manque : ${liste2(manquants(meals[k]).map(x=>bas(x.nom)))}.`:' Vous avez tout ce qu\'il faut.'),{choix:meals[k].etapes?.length?[['Faire la recette pas à pas','la recette'],['Une autre idée','une idée']]:[]}):idee(s)}
+  if(/ (recette|comment on fait|comment faire|pas a pas|etapes) /.test(s)){const k=creneau(s);if(!meals[k]?.etapes?.length)return dire(`Il n'y a pas de recette prévue ${quand(k)}.`);finir(true);cur=k;return A.pas({dataset:{src:'m'}})}
+  if(Ps.length){const rec=Date.now()-dernierT<25000?dernier:'';Ps=Ps.map(x=>({...x,a:x.a||(mode==='placard'?'ai':rec==='vide'&&x.n?'ajoute':rec)}));if(Ps.some(x=>!x.a)){attente={t:'quoi',P:Ps};return dire(`${grand(liste2(Ps.map(x=>bas(nomDe(x.id)))))} : je l'ajoute aux courses, ou vous en avez ?`,{choix:[['Ajoute aux courses','ajoute'],['J\'en ai','j\'ai']]})}
+    const N=libre?inconnus(libre):[];return repondre(Ps,N)}
+  const N=inconnus(libre||L);if(V.length&&N.length)return repondre([],N,(libre?.V.length?libre.V:V).at(-1).a);
+  if(/ (placard|frigo|inventaire) /.test(s)){mode='placard';return dire('Ouvrez le placard et dites-moi ce que vous voyez. Je note au fur et à mesure.',{choix:[['C\'est tout','c\'est tout']]})}
+  if(/ (qu est ce que j ai|qu est ce qu on a|mes aliments) /.test(s)){const F=Object.values(allFoods()).filter(x=>x.on).map(x=>bas(x.name));return dire(F.length?'Vous avez '+liste2(F)+'.':'Je n\'ai rien de noté pour l\'instant. Ouvrez le placard et dites-moi ce qu\'il y a.')}
+  if(guide&&mode==='placard'&&/ (merci|c est tout|c est bon|non|rien|stop|fini) /.test(s)){mode='';return idee(' ')}
+  if(/ (merci|c est tout|c est bon|au revoir|stop|non) /.test(s)){const pl=mode==='placard';mode='';await dire(pl?'C\'est noté. Vos aliments et vos courses sont à jour.':'Allez, à tout à l\'heure, et bon appétit !');return finir(true)}
+  if(V.length&&!libre)return dire('Je n\'ai pas compris quel produit. Vous pouvez répéter ?',{garde:true});
+  if(t.split(' ').length>1)return dire('Je n\'ai pas compris. Demandez-moi une idée de repas, ou dites « ajoute », « enlève » ou « j\'ai ».',{choix:DEBUT})}
+function nouveau(n,a){n=grand(n);const id=fid(n);toast('Mis à jour',geste(()=>{if(a==='ai')avoir(id,n);else addItem(n,'')}));return n+(a==='ai'?' : noté dans vos aliments.':' : ajouté aux courses.')}
+async function repondre(Ps,N=[],a){if(Ps.length){dernier=Ps.at(-1).a;dernierT=Date.now()}a=a||dernier||'ajoute';const r=Ps.length?agir(Ps):'';
+  if(N.length&&a!=='retire'){const n=N[0];attente={t:'nouveau',n,a};return dire((r+` J'ai aussi entendu « ${n} ». Je le note ?`).trim(),{choix:[['Oui','oui'],['Non','non']]})}
+  if(!r)return dire('Je n\'ai pas compris quel produit.');await dire(r);if(Ps.some(x=>x.a==='retire'))return verifierRepas()||undefined}
+
+CH.addEventListener('click',parlerAuChef);$('cmic').addEventListener('click',parlerAuChef);
+FB.addEventListener('click',parlerAuChef);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(veut)finir(true)}});
+/* « Que faire à manger ? » : le chef demande d'abord ce qu'il y a dans le placard, puis propose */
+A.ai=()=>{const[n,s]=nextMeal();if($('pmic').hidden)return openAI(iso(plus(new Date(),n))+'_'+s);debloquer();tab('assistant');rappelK='';if(!veut){veut=true;tendre()}etatMic();attente=null;mode='placard';guide=true;venir();const k=foodNames(true).length;
+  dire(k?`Allez, zou ! J'ai déjà ${k} aliment${k>1?'s':''} de noté${k>1?'s':''}. Qu'est-ce que vous avez d'autre dans le placard ? Quand c'est fini, dites « c'est tout ».`:'Allez, zou ! Qu\'est-ce que vous avez dans le placard ? Dites-moi tout, et quand c\'est fini, dites « c\'est tout ».')};
+A.maliste=()=>{debloquer();if(!veut){veut=!$('pmic').hidden;tendre()}debrief()};
+window.__chef={entendre,son:()=>({t:VC.el.currentTime,src:VC.el.src.slice(0,20)}),lirePhrase,grammaire,bilan,rappel,finir,etat:()=>({mode,attente,veut,voix:{pret:VC.pret,hs:VC.hs},retires:[...retires],courses:Object.values(items).filter(x=>!x.done).map(x=>x.name+' : '+achat(x.name,x.qty)),repas:Object.entries(meals).map(([k,m])=>k+' '+m.title)})};
+
 async function start(s){if(s?.week){week=from(s.week);ings=s.ings||[];recs=s.recs||[];$('newitem').value=s.item||'';$('ing').value=s.ing||''}
-  tab(s?.tab||'plan');draw();if(recu){tab('recettes');ouvreImport(recu)}if(s?.ai)openAI(s.target);
-  let day=iso(new Date()),nk0=nextKey();setInterval(()=>{const k=nextKey();if(k!==nk0){nk0=k;draw()}const n=iso(new Date());if(n!==day){const cw=iso(week)===iso(plus(from(day),-((from(day).getDay()+6)%7)));day=n;if(cw)week=monday();draw()}},60000);
+  tab(s?.tab||'assistant');draw();if(recu){tab('recettes');ouvreImport(recu)}if(s?.ai)openAI(s.target);
+  let day=iso(new Date()),nk0=nextKey();setInterval(()=>{rappel();const k=nextKey();if(k!==nk0){nk0=k;draw()}const n=iso(new Date());if(n!==day){const cw=iso(week)===iso(plus(from(day),-((from(day).getDay()+6)%7)));day=n;if(cw)week=monday();draw()}},60000);
   const tm=setTimeout(()=>note("Les données n'arrivent pas encore. Vérifiez la connexion."),10000);
-  db=window.__db;
+  db=window.__db;poser();flaner();setTimeout(()=>{if(!veut&&!mode)bulle('Touchez-moi pour me parler !');setTimeout(()=>bulle(''),9000);setTimeout(rappel,2500)},1500);
   const got=new Set(),sub=(c,f)=>db.collection(c).onSnapshot(q=>{f(Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(!q.metadata.fromCache){got.add(c);if(got.size===4){if(!ready){ready=true;try{if(!localStorage.getItem('courses-auto')){Object.values(meals).forEach(retenir);localStorage.setItem('courses-auto','1')}}catch{}}clearTimeout(tm);note('')}}draw()},()=>{clearTimeout(tm);note("La connexion aux données est coupée. Rechargez la page.")});
-  sub('meals',v=>meals=v);sub('items',v=>items=v);sub('foods',v=>foods=v);sub('recipes',v=>recipes=v);db.collection('settings').onSnapshot(q=>{photos={};q.docs.forEach(d=>{if(d.id.startsWith('ph-'))photos[d.id.slice(3)]=d.data().d;if(d.id==='categories')cats=d.data().liste||[]});draw()},()=>{});db.doc('settings/ia').onSnapshot(d=>{if(d.exists)setPrefs(d.data())},()=>{})}
+  sub('meals',v=>meals=v);sub('items',v=>items=v);sub('foods',v=>foods=v);sub('recipes',v=>recipes=v);db.collection('settings').onSnapshot(q=>{photos={};q.docs.forEach(d=>{if(d.id.startsWith('ph-'))photos[d.id.slice(3)]=d.data().d;if(d.id==='categories')cats=d.data().liste||[];if(d.id==='bilan')bilans=d.data().fait||{}});draw()},()=>{});db.doc('settings/ia').onSnapshot(d=>{if(d.exists)setPrefs(d.data())},()=>{})}
 if(window.__ouvert)start();
 }
 </script></body></html>
